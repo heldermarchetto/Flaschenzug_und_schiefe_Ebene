@@ -1,0 +1,2291 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Einfache Maschinen: Flaschenzug und schiefe Ebene</title>
+<style>
+:root{--bg:#f4f6fb;--ink:#1d2433;--muted:#5b6475;--accent:#f2b705;--accent2:#2563eb;--ok:#16a34a;--bad:#dc2626;--line:#dde3ee}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.5}
+.top{position:sticky;top:0;z-index:50;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+header{background:#1d2433;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:8px 18px;gap:10px;flex-wrap:wrap}
+header h1{font-size:20px;margin:0}
+.hright{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{border-radius:999px;padding:4px 12px;font-weight:700;font-size:16px;white-space:nowrap}
+.chip.prog{background:var(--accent);color:#1d2433}.chip.wr{background:#fee2e2;color:#991b1b}
+.hbtn{background:#334155;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:15px;cursor:pointer}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:8px 18px;background:#fff;border-bottom:1px solid var(--line)}
+.tab{border:1px solid var(--line);background:#fff;border-radius:10px;padding:5px 11px;font-size:15.5px;cursor:pointer;color:var(--ink)}
+.tab.active{background:var(--accent2);color:#fff;border-color:var(--accent2)}
+.tab.done::after{content:" ✓";color:var(--ok);font-weight:800}
+.tab.active.done::after{color:#bbf7d0}
+main{max-width:1000px;margin:0 auto;padding:18px}
+.page{display:none}.page.active{display:block}
+h2{margin:6px 0 14px;font-size:27px}h3{margin:4px 0 10px;font-size:21px}h4{margin:0 0 6px;font-size:19px}
+.card{background:#fff;border-radius:16px;padding:18px 22px;margin:0 0 18px;border:1px solid var(--line);box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.rule{background:#fff8dc;border:3px solid var(--accent);border-radius:14px;padding:12px 16px;font-size:20px;text-align:center;font-weight:700;margin:10px 0}
+.rule .sub{font-size:16px;font-weight:500}
+.words{background:#eef4ff;border-radius:12px;padding:10px 14px;font-size:16px;margin-top:10px}
+.words b{color:#1e40af}.en{color:var(--muted);font-style:italic}
+.note{background:#f0fdf4;border-left:5px solid var(--ok);padding:10px 14px;border-radius:8px;margin:10px 0}
+.warn{background:#fff7ed;border-left:5px solid #f97316;padding:10px 14px;border-radius:8px;margin:10px 0}
+.steps{background:#f6f8fc;border-radius:12px;padding:10px 14px 10px 34px;margin:8px 0}
+.q{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0;background:#fcfdff}
+.qhead{font-weight:600;margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{border:2px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;font-size:17px;cursor:pointer;color:var(--ink);text-align:left}
+.opt:hover:not(:disabled){border-color:var(--accent2)}
+.opt.right{background:#dcfce7;border-color:var(--ok)}.opt.wrong{background:#fee2e2;border-color:var(--bad)}
+.opt.sel{background:#dbeafe;border-color:var(--accent2)}
+.opt:disabled{cursor:default;color:var(--ink)}
+.fb{margin-top:6px;font-size:16.5px}.fb.ok{color:#15803d}.fb.no{color:#b91c1c}
+input[type=text],input.num,select,textarea{font-size:18px;padding:7px 10px;border:2px solid var(--line);border-radius:10px;font-family:inherit;color:var(--ink);background:#fff}
+input.num{width:120px}
+input:disabled{background:#f1f3f7;color:#6b7280}
+textarea{width:100%;min-height:110px}
+.btn{background:var(--accent2);color:#fff;border:none;border-radius:10px;padding:9px 16px;font-size:17px;cursor:pointer;font-weight:600}
+.btn.sec{background:#e5e9f2;color:var(--ink)}.btn.yellow{background:var(--accent);color:#1d2433}.btn.green{background:var(--ok)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:6px 0}
+svg{max-width:100%;height:auto;display:block}
+.exp{border:2px solid var(--line);border-radius:14px;padding:12px 16px;margin:14px 0;background:#fff}
+.exp.complete{border-color:#86efac}
+.lbl{display:inline-block;min-width:118px;font-weight:600}
+.res{margin-top:6px;padding:6px 10px;border-radius:8px;font-weight:600;font-size:16.5px}
+.res.good{background:#dcfce7;color:#166534}.res.mid{background:#ffedd5;color:#9a3412}.res.bad{background:#fee2e2;color:#991b1b}
+table{border-collapse:collapse;width:100%;font-size:16px;margin-top:8px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:center}th{background:#f1f4fa}
+td.good{background:#dcfce7}td.mid{background:#ffedd5}td.bad{background:#fee2e2}
+.hidden{display:none!important}
+.next{display:flex;justify-content:space-between;margin-top:8px}
+.starter{display:inline-block;background:#eef4ff;border:1px solid #c7d7fe;border-radius:8px;padding:3px 9px;margin:3px;font-size:15px;cursor:pointer}
+.check{display:flex;gap:10px;align-items:flex-start;padding:7px 10px;border:2px solid var(--line);border-radius:10px;margin:6px 0;cursor:pointer;background:#fff}
+.check input{width:22px;height:22px;margin-top:3px}
+.check.bad{border-color:var(--bad);background:#fee2e2}.check.okc{border-color:var(--ok)}
+.cloze{font-size:19px;line-height:2.4}
+.cloze select{font-size:17px;padding:4px 6px}
+.cloze select.bad{border-color:var(--bad);background:#fee2e2}.cloze select.okc{border-color:var(--ok);background:#dcfce7}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d2433;color:#fff;padding:12px 20px;border-radius:12px;z-index:200;font-size:17px;max-width:90%;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.missing li{color:#9a3412}
+.photo{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.photo img{max-width:220px;max-height:160px;border-radius:8px;border:2px solid #86efac;cursor:zoom-in}
+.photo .pt{font-size:14px;color:var(--muted)}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:300;display:flex;align-items:center;justify-content:center;cursor:zoom-out}
+.overlay img{max-width:95vw;max-height:92vh;border-radius:8px}
+/* online speichern */
+.cstat{font-size:14px;font-weight:700;padding:5px 10px;border-radius:10px;background:#334155;color:#e2e8f0;white-space:nowrap}
+.cstat:empty{display:none}
+.cstat.ok{color:#86efac}.cstat.busy,.cstat.foto{color:#fde68a}.cstat.off{color:#fca5a5}
+.fs-ov{position:fixed;inset:0;background:rgba(15,23,42,.75);display:flex;align-items:flex-start;justify-content:center;z-index:400;padding:40px 16px;overflow:auto}
+.fs-box{background:#fff;border-radius:20px;padding:22px 24px;max-width:420px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.fs-box h2{margin:.1em 0 .3em;font-size:27px}
+.fs-sub{font-size:15px;color:var(--muted);font-weight:400}
+.fs-box label{display:block;font-weight:700;margin:12px 0 4px}
+.fs-box input{font:inherit;font-size:22px;width:100%;border:2px solid #cbd5e1;border-radius:12px;padding:10px 12px}
+.fs-box input:focus{outline:none;border-color:var(--accent2)}
+.fs-box .go{margin-top:16px;width:100%;font-size:20px;padding:12px;border-radius:12px;border:0;background:var(--ok);color:#fff;font-weight:800;cursor:pointer}
+.fs-box .go:disabled{opacity:.5}
+.fs-msg{margin-top:12px;font-weight:600;border-radius:10px;padding:8px 10px;display:none;font-size:16px}
+.fs-msg.bad{display:block;background:#fee2e2;color:#9b1c1c}
+.fs-msg.info{display:block;background:#eef2ff;color:#3730a3}
+.phwait{display:inline-block;width:160px;height:110px;border-radius:8px;border:2px dashed #86efac;background:#f0fdf4;color:var(--muted);font-size:14px;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px}
+/* 👥 Partnerarbeit */
+.grp{border:2px solid #c7d7fe;background:#f5f8ff;border-radius:12px;padding:10px 14px;margin-top:10px}
+.grp-h{font-weight:700;font-size:18px}.grp-l{list-style:none;padding:0;margin:8px 0}
+.grp-l li{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 0;border-bottom:1px solid var(--line)}
+.grp-du{background:var(--accent);border-radius:8px;padding:0 7px;font-size:14px;font-weight:700}
+.grp-x{border:0;background:#e5e9f2;border-radius:8px;padding:5px 10px;font-size:14.5px;cursor:pointer}.grp-x.arm{background:var(--bad);color:#fff}
+.grp-tip{font-size:15px;color:var(--muted);margin:8px 0 0}
+.fs-box .grp-cancel{background:#e5e9f2;color:var(--ink);margin-top:8px}
+/* 🇬🇧 DFU-Hilfe */
+.dfu{text-decoration:underline dotted #2563eb 2px;text-underline-offset:3px;cursor:help;-webkit-tap-highlight-color:rgba(37,99,235,.15)}
+body.dfu-off .dfu{text-decoration:none;cursor:inherit}
+.dfu-demo{text-decoration:underline dotted #2563eb 2px;text-underline-offset:3px}
+.dfu-pop{position:fixed;z-index:260;background:#1e293b;color:#fff;border-radius:12px;padding:10px 14px;max-width:min(360px,92vw);font-size:17px;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.dfu-pop .dp-pl{color:#cbd5e1;font-size:15px}.dfu-pop .dp-en{font-size:18px;margin-top:2px}.dfu-pop .dp-x{font-size:15px;color:#e2e8f0;margin-top:4px}
+.dfu-pop .dp-row{display:flex;gap:6px;margin-top:8px}.dfu-pop button{background:#334155;color:#fff;border:0;border-radius:8px;padding:5px 10px;font-size:14.5px;cursor:pointer}
+.dfu-pop .ar-der{color:#93c5fd}.dfu-pop .ar-die{color:#fca5a5}.dfu-pop .ar-das{color:#86efac}
+.ar-der{color:#1d4ed8;font-weight:700}.ar-die{color:#b91c1c;font-weight:700}.ar-das{color:#15803d;font-weight:700}
+.w-leg{font-size:16px}.w-note{font-size:15px;color:var(--muted)}.w-stat{margin:4px 0 10px}
+.w-prog{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0}
+.w-bar{flex:1 1 200px;height:12px;background:#e5e9f2;border-radius:8px;overflow:hidden;margin:6px 0}.w-bar i{display:block;height:100%;background:var(--ok)}
+.w-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.wchip{border:2px solid var(--line);background:#fff;border-radius:20px;padding:5px 12px;font-size:15px;font-weight:600;cursor:pointer;color:var(--ink)}
+.wchip.on{background:var(--accent2);border-color:var(--accent2);color:#fff}
+.wlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+.witem{display:grid;grid-template-columns:40px 1fr 26px;grid-template-rows:auto auto;column-gap:8px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:6px 10px;background:#fff}
+.witem.ok{border-color:#86efac;background:#f0fdf4}
+.witem .wsay{grid-row:1/3;border:0;background:#eef4ff;border-radius:8px;font-size:18px;height:36px;cursor:pointer}
+.witem .wde{font-size:17px}.witem .wpl{color:var(--muted);font-size:14px;margin-left:6px}.witem .wx{display:block;color:var(--muted);font-size:14px}
+.witem .wen{grid-column:2;color:var(--muted);font-style:italic;font-size:15.5px}.witem .wmk{grid-column:3;grid-row:1/3;text-align:center}
+.tcard .tq{font-size:19px;margin:12px 0}.tq-big{font-size:26px;font-weight:700;margin:6px 0}.tq-en{font-style:italic;color:#1e40af}
+.tops .opt{min-width:150px}
+.figrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:flex-end;margin:6px 0 10px}
+.pfig{max-width:100%;height:auto;background:#fbfcfe;border:1px solid var(--line);border-radius:12px}
+input.okc{border-color:var(--ok);background:#dcfce7}input.bad{border-color:var(--bad);background:#fee2e2}
+nav .navg{font-weight:800;color:#334155;font-size:14.5px;align-self:center;margin-left:8px}
+nav .navsep{width:6px}
+.qtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;color:var(--muted);margin-bottom:4px}
+.qtop h3{color:var(--ink)}
+.qclock{margin-left:auto;font-size:13px;font-weight:700;color:#5b6577;background:#eef2f8;border-radius:20px;padding:2px 9px;white-space:nowrap}
+.qclock.warn{background:#fff1dc;color:#b45309}.qclock.over{background:#fde2e2;color:#b91c1c}.qclock.fin{opacity:.7}
+td.ctl .qclock{display:inline-block;margin-left:6px}
+.timenote{display:none;margin:6px 0;background:#fff1dc;border-left:4px solid #f59e0b;border-radius:8px;padding:6px 10px;font-size:15px}
+.timenote.show{display:block}
+.tip{margin-top:5px;background:#fff8e1;border-radius:8px;padding:5px 10px;color:#1d2433}
+.fb.saved{color:#1d4ed8}
+.q.tsaved{border-color:#93c5fd;background:#f5f9ff}
+.awaynote{background:#fff1dc;border:1px solid #f59e0b;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:15.5px}
+.trev{margin-top:12px}.trev h4{margin:6px 0}
+.trev .rv{border:1px solid var(--line);border-left:5px solid #9aa6b8;border-radius:10px;padding:8px 12px;margin:8px 0;background:#fff;font-size:16px}
+.trev .rv.ok{border-left-color:var(--ok)}.trev .rv.bad{border-left-color:var(--bad)}
+.trev .rvh{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;margin-bottom:3px}
+.trev .rvt{margin-left:auto;font-size:13px;color:#5b6577}.trev .rvt.warn{color:#b45309}.trev .rvt.over{color:#b91c1c}
+.stepbox{border-top:1px dashed var(--line);padding-top:8px;margin-top:10px}
+.stepbox h4{margin:0 0 4px;color:#1e40af}
+.stepbox.locked{opacity:.45}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:6px 18px}
+.mgrid label{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:16px}
+.mgrid label span{font-weight:700;margin-left:auto}
+.mgrid input.num{width:100px}
+.exp.card{border:2px solid var(--line)}.exp.card.complete{border-color:#86efac}
+table.calc input.num{width:90px}
+table.calc td.ctl{white-space:nowrap}
+tr.fbrow td{border-top:0;text-align:left;padding:0 8px}
+tr.fbrow .fb:empty{display:none}
+.tq2{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;background:#fcfdff}
+.tq2 .qtop{color:var(--ink);font-size:17px}
+.calcbox{position:fixed;right:14px;bottom:14px;z-index:250;background:#1e293b;color:#fff;border-radius:16px;padding:10px;width:250px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.calcbox .ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.calcbox .cx{background:#334155;color:#fff;border:0;border-radius:8px;padding:3px 9px;cursor:pointer}
+.calcbox .cd{background:#f8fafc;color:#111;border-radius:10px;padding:8px 10px;font-size:24px;text-align:right;min-height:44px;overflow:hidden;white-space:nowrap;margin-bottom:8px;font-variant-numeric:tabular-nums}
+.calcbox .ck{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.calcbox .ck button{font-size:20px;padding:10px 0;border:0;border-radius:10px;background:#475569;color:#fff;cursor:pointer}
+.calcbox .ck button.op{background:#2563eb}.calcbox .ck button.eq{background:var(--ok);grid-row:span 2}.calcbox .ck button.zero{grid-column:span 2}
+@media(max-width:700px){.mgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="top">
+<header>
+  <h1>⚙️ Flaschenzug und schiefe Ebene</h1>
+  <div class="hright">
+    <span class="chip prog" id="hProg">0 %</span>
+    <span class="chip wr" id="hWrong">❌ 0</span>
+    <span class="cstat" id="cloudStatus"></span>
+    <button class="hbtn" id="hCalc">🧮 Rechner</button>
+    <button class="hbtn" id="hDfu">🇬🇧 Hilfe: an</button>
+    <button class="hbtn" id="hSave">💾 Speichern</button>
+    <button class="hbtn" id="hLoad">📂 Laden</button>
+    <button class="hbtn hidden" id="hOut">🚪 Abmelden</button>
+  </div>
+</header>
+<nav id="nav"></nav>
+</div>
+
+<main>
+<!-- START -->
+<section class="page" id="p0">
+  <h2>Einfache Maschinen: Flaschenzug und schiefe Ebene 👋</h2>
+  <div class="card">
+    <p>Mit dem <b>Hebel</b> kann man Kraft sparen. Heute lernst du zwei weitere <b>einfache Maschinen</b> kennen: den <b>Flaschenzug</b> und die <b>schiefe Ebene</b>.</p>
+    <p>Jeder Teil hat 4 Schritte:</p>
+    <ol class="steps">
+      <li><b>Theorie:</b> Lies den Text und löse die Übungen.</li>
+      <li><b>Experiment:</b> Baue auf, zähle, miss und mach ein <b>📷 Foto</b>.</li>
+      <li><b>Auswertung:</b> Mach aus deinen Messwerten eine <b>Tabelle</b>. Stimmt die Regel?</li>
+      <li><b>📝 Test:</b> 8 Fragen. Das Ergebnis siehst du erst am Ende.</li>
+    </ol>
+    <div class="rule">Goldene Regel der Mechanik<div class="sub">Was man an Kraft spart, muss man an Weg zusetzen.</div></div>
+    <div class="warn">👀 <b>Bleib auf dieser Seite!</b> Wenn du in eine andere App oder einen anderen Tab wechselst, wird das gespeichert und deiner Lehrkraft gemeldet. Zum Rechnen gibt es oben den <b>🧮 Rechner</b>. Die Kamera für die Fotos darfst du benutzen. <span class="en">(stay on this page – use the built-in calculator)</span></div>
+    <div class="note hidden" id="cloudInfo">☁️ Du bist angemeldet. Alles wird <b>automatisch gespeichert</b> – auch deine Fotos. Oben siehst du: <b>☁️ Gespeichert</b>. Du kannst auf jedem iPad weitermachen. Am Ende der Stunde: oben auf <b>🚪 Abmelden</b> klicken. <span class="en">(automatisch = automatically · abmelden = log out)</span></div>
+    <div class="warn" id="fileInfo">💾 <b>Wichtig:</b> Klicke oben auf <b>„Speichern“</b>, wenn du eine Pause machst. Dann bekommst du eine Datei. Mit <b>„Laden“</b> kannst du später weiterarbeiten – auch auf einem anderen Gerät.</div>
+  </div>
+  <div class="card">
+    <h3>Wer seid ihr?</h3>
+    <div class="row"><span class="lbl">Name:</span><input type="text" id="inName" style="width:260px" placeholder="Vorname Nachname"></div>
+    <div class="row"><span class="lbl">Klasse:</span><input type="text" id="inKlasse" style="width:100px" placeholder="8b"></div>
+    <div class="row" id="partnerRow"><span class="lbl">Partner:</span><input type="text" id="inPartner" style="width:260px" placeholder="Name(n)"></div>
+    <div id="grpBox"></div>
+    <div class="row"><span class="lbl">Datum:</span><input type="text" id="inDatum" style="width:160px"></div>
+  </div>
+  <div class="next"><span></span><button class="btn" data-go="f1">Los geht's! →</button></div>
+</section>
+
+<!-- ============ TEIL 1: FLASCHENZUG ============ -->
+<section class="page" id="f1">
+  <h2>Teil 1 · Der Flaschenzug: Theorie</h2>
+  <div class="card">
+    <h3>Rollen und Seile</h3>
+    <p>Du willst eine schwere <b>Last</b> anheben. Die Last hat die <b>Gewichtskraft F<sub>G</sub></b>. Du ziehst an einem <b>Seil</b> mit der <b>Zugkraft F<sub>Z</sub></b>. Das Seil läuft über <b>Rollen</b>.</p>
+    <div class="words"><b>Wörter:</b> <b>die Rolle</b> <span class="en">(pulley)</span> · <b>das Seil</b> <span class="en">(rope)</span> · <b>die Last</b> <span class="en">(load)</span> · <b>die Gewichtskraft F<sub>G</sub></b> <span class="en">(weight)</span> · <b>die Zugkraft F<sub>Z</sub></b> <span class="en">(pulling force)</span> · <b>die Hubhöhe h</b> <span class="en">(how high the load goes)</span> · <b>der Zugweg s</b> <span class="en">(how far you pull the rope)</span> · <b>tragende Seile n</b> <span class="en">(ropes that hold the load)</span></div>
+  </div>
+  <div class="card">
+    <h3>① Die feste Rolle</h3>
+    <div class="figrow" id="figF1"></div>
+    <p>Die <b>feste Rolle</b> hängt oben fest. Sie dreht sich, aber sie geht <b>nicht</b> mit der Last nach oben. Nur <b>1 Seil</b> trägt die Last.</p>
+    <ul><li>Du brauchst die <b>gleiche</b> Kraft: <b>F<sub>Z</sub> = F<sub>G</sub></b></li><li>Der Zugweg ist so lang wie die Hubhöhe: <b>s = h</b></li><li>Aber: Du kannst nach <b>unten</b> ziehen. Die feste Rolle ändert die <b>Richtung</b> der Kraft.</li></ul>
+  </div>
+  <div class="card">
+    <h3>② Die lose Rolle</h3>
+    <div class="figrow" id="figF2"></div>
+    <p>Die <b>lose Rolle</b> (gelb) hängt im Seil. Sie geht mit der Last nach oben. Ein Seilende ist oben fest. Jetzt tragen <b>2 Seile</b> die Last. Jedes Seil trägt die Hälfte.</p>
+    <ul><li>Du brauchst nur die <b>halbe</b> Kraft: <b>F<sub>Z</sub> = F<sub>G</sub> : 2</b></li><li>Aber du musst das Seil <b>doppelt so weit</b> ziehen: <b>s = 2 · h</b></li></ul>
+  </div>
+  <div class="card">
+    <h3>③ Der Flaschenzug</h3>
+    <div class="figrow" id="figF3"></div>
+    <p>Ein <b>Flaschenzug</b> hat feste Rollen (oben, grau) und lose Rollen (unten, gelb). Die losen Rollen bilden den <b>unteren Rollenblock</b>. Er geht mit der Last nach oben.</p>
+    <div class="note"><b>So zählst du die tragenden Seile n:</b>
+      <ol style="margin:4px 0 0"><li>Suche den <b>unteren Rollenblock</b> mit der Last (gelb).</li><li>Zähle alle Seile, die vom unteren Rollenblock <b>nach oben</b> gehen.</li><li>Das Seil, an dem du <b>nach unten</b> ziehst, zählt <b>nicht</b>. (Ziehst du nach <b>oben</b> am unteren Block, zählt dein Seil mit.)</li></ol></div>
+    <div class="rule">F<sub>Z</sub> = F<sub>G</sub> : n &nbsp;&nbsp;und&nbsp;&nbsp; s = n · h<div class="sub">n = Anzahl der tragenden Seile</div></div>
+  </div>
+  <div class="card">
+    <h3>④ Die Goldene Regel der Mechanik</h3>
+    <p>Ein Flaschenzug spart <b>Kraft</b>. Aber du musst <b>länger</b> ziehen. Kraft · Weg bleibt gleich:</p>
+    <div class="rule">F<sub>Z</sub> · s = F<sub>G</sub> · h<div class="sub">Was man an Kraft spart, muss man an Weg zusetzen. (Kraft · Weg = Arbeit)</div></div>
+    <p><b>Beispiel:</b> Last F<sub>G</sub> = 100 N, n = 4 Seile, Hubhöhe h = 1 m.<br>→ F<sub>Z</sub> = 100 N : 4 = <b>25 N</b> &nbsp;·&nbsp; s = 4 · 1 m = <b>4 m</b> &nbsp;·&nbsp; Probe: 25 N · 4 m = 100 N · 1 m ✓</p>
+    <div class="warn">Die Formeln gelten <b>ohne Reibung</b> und ohne das Gewicht der Rollen. Im echten Versuch misst du darum etwas <b>mehr</b> Kraft.</div>
+  </div>
+  <div class="card"><h3>✏️ Übungen</h3><p>Löse die Übungen. Bei einem Fehler bekommst du einen Tipp.</p><div id="exF1"></div></div>
+  <div class="next"><button class="btn sec" data-go="p0">← Zurück</button><button class="btn" data-go="f2">Weiter zum Experiment →</button></div>
+</section>
+
+<section class="page" id="f2">
+  <h2>Teil 1 · Der Flaschenzug: Experiment</h2>
+  <div class="card">
+    <p>Jetzt misst du selbst. Du baust <b>4 Aufbauten</b>. Bei jedem Aufbau:</p>
+    <ol class="steps"><li><b>Zähle</b> die tragenden Seile n.</li><li>Mach ein <b>📷 Foto</b> vom Aufbau.</li><li><b>Miss</b> die Gewichtskraft F<sub>G</sub> der Last.</li><li>Ziehe die Last langsam hoch. <b>Miss</b> die Zugkraft F<sub>Z</sub>, die Hubhöhe h und den Zugweg s.</li></ol>
+    <p>Danach machst du in der <b>Auswertung</b> eine Tabelle aus deinen Messwerten.</p>
+    <h3>Material</h3>
+    <ul><li>Stativ mit Querstange</li><li>2 feste Rollen und 2 lose Rollen (oder Rollenblöcke), Schnur</li><li>Massestücke mit Haken</li><li>Kraftmesser</li><li>Lineal oder Maßband, Klebeband</li></ul>
+    <div class="words"><b>Wörter:</b> <b>der Kraftmesser</b> <span class="en">(spring scale)</span> · <b>das Massestück</b> <span class="en">(slotted mass)</span> · <b>die Schnur</b> <span class="en">(string)</span> · <b>das Klebeband</b> <span class="en">(sticky tape)</span> · <b>ablesen</b> <span class="en">(to read a value)</span> · <b>gleichmäßig</b> <span class="en">(steadily)</span></div>
+  </div>
+  <div class="card">
+    <h3>So misst du richtig</h3>
+    <ul>
+      <li><b>F<sub>G</sub>:</b> Hänge die Last <b>zusammen mit den losen Rollen</b> (dem unteren Rollenblock) an den Kraftmesser. Die losen Rollen hebst du ja auch hoch – sie gehören zur Last!</li>
+      <li><b>F<sub>Z</sub>:</b> Ziehe <b>langsam und gleichmäßig</b>. Lies den Kraftmesser ab, <b>während</b> sich die Last bewegt.</li>
+      <li><b>h und s:</b> Klebe ein Stück Klebeband an das Seil (beim Kraftmesser). Hebe die Last um ca. <b>10 cm</b> (oder 20 cm). Miss die Hubhöhe h. Miss, wie weit das Klebeband gewandert ist: Das ist der Zugweg s.</li>
+      <li>Die Seile sollen <b>senkrecht</b> und <b>parallel</b> sein.</li>
+    </ul>
+    <h3>Ist der Kraftmesser auf Null?</h3>
+    <p>Halte den Kraftmesser ohne Last <b>in der Zugrichtung</b> (nach unten bzw. nach oben). Zeigt er 0 N?</p>
+    <div class="opts" id="fzZero">
+      <button class="opt" data-v="ja">Ja, er zeigt 0 N.</button>
+      <button class="opt" data-v="nein">Nein. Wir haben ihn auf Null gestellt.</button>
+    </div>
+  </div>
+  <div id="fzRows"></div>
+  <div class="card"><h3>Beobachtungen</h3><p style="font-size:16px">Was ist dir aufgefallen? War etwas schwierig? <span class="en">(optional)</span></p><textarea id="fzObs" placeholder="Optional: Schreibe hier deine Beobachtungen …"></textarea></div>
+  <div class="next"><button class="btn sec" data-go="f1">← Zurück</button><button class="btn" data-go="f3">Weiter zur Auswertung →</button></div>
+</section>
+
+<section class="page" id="f3">
+  <h2>Teil 1 · Der Flaschenzug: Auswertung</h2>
+  <div id="fzAusw"></div>
+  <div class="next"><button class="btn sec" data-go="f2">← Zurück</button><button class="btn" data-go="f4">Weiter zum Test →</button></div>
+</section>
+
+<section class="page" id="f4">
+  <h2>📝 Test 1: Der Flaschenzug</h2>
+  <div id="testT1"></div>
+  <div class="next"><button class="btn sec" data-go="f3">← Zurück</button><button class="btn" data-go="e1">Weiter zu Teil 2 →</button></div>
+</section>
+
+<!-- ============ TEIL 2: SCHIEFE EBENE ============ -->
+<section class="page" id="e1">
+  <h2>Teil 2 · Die schiefe Ebene: Theorie</h2>
+  <div class="card">
+    <h3>Was ist eine schiefe Ebene?</h3>
+    <div class="figrow" id="figE1"></div>
+    <p>Eine <b>schiefe Ebene</b> ist eine schräge Fläche, zum Beispiel eine <b>Rampe</b> für einen Rollstuhl oder eine Straße auf einen Berg. Du ziehst eine Last <b>auf der schiefen Ebene</b> nach oben – nicht senkrecht.</p>
+    <ul><li><b>l</b> = die <b>Länge</b> der schiefen Ebene (der Weg auf der Rampe)</li><li><b>h</b> = die <b>Höhe</b> der schiefen Ebene (senkrecht gemessen)</li></ul>
+    <div class="words"><b>Wörter:</b> <b>die schiefe Ebene</b> <span class="en">(inclined plane)</span> · <b>die Rampe</b> <span class="en">(ramp)</span> · <b>die Länge l</b> <span class="en">(length)</span> · <b>die Höhe h</b> <span class="en">(height)</span> · <b>steil</b> <span class="en">(steep)</span> · <b>flach</b> <span class="en">(flat, gentle)</span> · <b>die Hangabtriebskraft F<sub>H</sub></b> <span class="en">(force pulling the load down the slope)</span></div>
+  </div>
+  <div class="card">
+    <h3>① Wie groß ist die Kraft?</h3>
+    <p>Auf der schiefen Ebene will die Last nach unten rollen. Diese Kraft heißt <b>Hangabtriebskraft F<sub>H</sub></b>. Sie ist <b>kleiner</b> als die Gewichtskraft F<sub>G</sub>. Wenn du die Last gleichmäßig hochziehst, brauchst du genau diese Kraft: F<sub>Z</sub> = F<sub>H</sub> (ohne Reibung).</p>
+    <div class="rule">F<sub>Z</sub> = F<sub>G</sub> · h : l<div class="sub">oder: F<sub>G</sub> : F<sub>Z</sub> = l : h</div></div>
+    <ul><li>Je <b>flacher</b> (länger) die schiefe Ebene, desto <b>kleiner</b> die Kraft.</li><li>Je <b>steiler</b> die schiefe Ebene, desto <b>größer</b> die Kraft.</li></ul>
+    <p><b>Beispiel:</b> F<sub>G</sub> = 100 N, h = 1 m, l = 4 m. Die Rampe ist 4-mal so lang wie hoch.<br>→ F<sub>Z</sub> = 100 N · 1 m : 4 m = <b>25 N</b> (ein Viertel von F<sub>G</sub>).</p>
+  </div>
+  <div class="card">
+    <h3>② Die Goldene Regel gilt auch hier</h3>
+    <p>Ohne Rampe hebst du die Last senkrecht um h: große Kraft F<sub>G</sub>, kurzer Weg h. Mit Rampe: kleine Kraft F<sub>Z</sub>, langer Weg l.</p>
+    <div class="rule">F<sub>Z</sub> · l = F<sub>G</sub> · h<div class="sub">Was man an Kraft spart, muss man an Weg zusetzen.</div></div>
+    <p>Beispiel von oben: 25 N · 4 m = 100 N · 1 m ✓ &nbsp;·&nbsp; Darum gibt es <b>Serpentinen</b> (Zickzack-Straßen) in den Bergen: Der Weg ist länger, aber die Straße ist nicht so steil.</p>
+    <div class="warn">Auch hier gilt: Mit <b>Reibung</b> misst du etwas mehr Kraft.</div>
+  </div>
+  <div class="card"><h3>✏️ Übungen</h3><p>Löse die Übungen. Bei einem Fehler bekommst du einen Tipp.</p><div id="exE1"></div></div>
+  <div class="next"><button class="btn sec" data-go="f4">← Zurück</button><button class="btn" data-go="e2">Weiter zum Experiment →</button></div>
+</section>
+
+<section class="page" id="e2">
+  <h2>Teil 2 · Die schiefe Ebene: Experiment</h2>
+  <div class="card">
+    <p>Du ziehst einen <b>Wagen</b> mit dem Kraftmesser eine schiefe Ebene hoch. Du machst <b>4 Messungen</b> mit verschiedenen Höhen h.</p>
+    <h3>Material</h3>
+    <ul><li>Brett oder Fahrbahn (schiefe Ebene)</li><li>Stativ oder Bücher (zum Hochstellen)</li><li>Wagen, eventuell mit Massestücken</li><li>Kraftmesser</li><li>Lineal oder Maßband</li></ul>
+    <div class="words"><b>Wörter:</b> <b>das Brett</b> <span class="en">(board)</span> · <b>die Fahrbahn</b> <span class="en">(track)</span> · <b>der Wagen</b> <span class="en">(trolley, cart)</span> · <b>hochstellen</b> <span class="en">(to raise)</span> · <b>parallel</b> <span class="en">(parallel)</span></div>
+  </div>
+  <div class="card">
+    <h3>Vorbereitung</h3>
+    <p><b>a)</b> Hänge den Wagen (mit den Massestücken) an den Kraftmesser. Lies die Gewichtskraft ab.</p>
+    <div class="row"><span class="lbl">F<sub>G</sub> (Wagen) =</span><input class="num" id="seFG" inputmode="decimal"><b>N</b></div>
+    <div class="fb" id="seFGfb"></div>
+    <p><b>b)</b> Halte den Kraftmesser <b>schräg</b>, so wie beim Ziehen auf der Rampe. Zeigt er ohne Last 0 N?</p>
+    <div class="opts" id="seZero">
+      <button class="opt" data-v="ja">Ja, er zeigt 0 N.</button>
+      <button class="opt" data-v="nein">Nein. Wir haben ihn auf Null gestellt.</button>
+    </div>
+    <h3 style="margin-top:14px">So misst du richtig</h3>
+    <ul>
+      <li><b>l:</b> Miss die Länge der schiefen Ebene: vom unteren Ende (auf dem Tisch) bis zur Stütze oben.</li>
+      <li><b>h:</b> Miss die Höhe: senkrecht vom Tisch bis zur Oberkante vom Brett bei der Stütze.</li>
+      <li><b>F<sub>Z</sub>:</b> Ziehe den Wagen <b>parallel zur Rampe</b>, langsam und gleichmäßig. Lies ab, <b>während</b> der Wagen fährt.</li>
+    </ul>
+  </div>
+  <div id="seRows"></div>
+  <div class="card"><h3>Beobachtungen</h3><p style="font-size:16px">Was ist dir aufgefallen? War etwas schwierig? <span class="en">(optional)</span></p><textarea id="seObs" placeholder="Optional: Schreibe hier deine Beobachtungen …"></textarea></div>
+  <div class="next"><button class="btn sec" data-go="e1">← Zurück</button><button class="btn" data-go="e3">Weiter zur Auswertung →</button></div>
+</section>
+
+<section class="page" id="e3">
+  <h2>Teil 2 · Die schiefe Ebene: Auswertung</h2>
+  <div id="seAusw"></div>
+  <div class="next"><button class="btn sec" data-go="e2">← Zurück</button><button class="btn" data-go="e4">Weiter zum Test →</button></div>
+</section>
+
+<section class="page" id="e4">
+  <h2>📝 Test 2: Die schiefe Ebene</h2>
+  <div id="testT2"></div>
+  <div class="next"><button class="btn sec" data-go="e3">← Zurück</button><button class="btn" data-go="pA">Weiter zur Abgabe →</button></div>
+</section>
+
+<!-- ABGABE -->
+<section class="page" id="pA">
+  <h2>Abgabe 📤</h2>
+  <div class="card" id="finalBox"></div>
+  <div class="card">
+    <h3>So gibst du ab</h3>
+    <ol>
+      <li>Klicke auf <b>„📄 PDF erstellen“</b>. Das PDF wird heruntergeladen (iPad: in der App <b>Dateien → Downloads</b>).</li>
+      <li class="fileOnly">Klicke auf <b>„💾 Datei speichern“</b>. Das ist deine Arbeitsdatei.</li>
+      <li class="fileOnly">Lade <b>beide Dateien</b> in Google Classroom hoch.</li>
+      <li class="cloudOnly hidden">Lade das <b>PDF</b> in Google Classroom hoch. Deine Arbeit ist schon automatisch gespeichert ☁️.</li>
+    </ol>
+    <div class="row">
+      <button class="btn yellow" id="mkPdf">📄 PDF erstellen</button>
+      <button class="btn" id="saveBtn2">💾 Datei speichern</button>
+    </div>
+  </div>
+  <div class="card" style="text-align:center"><button class="btn sec" id="resetBtn">🔄 Alles löschen und neu beginnen</button></div>
+  <div class="next"><button class="btn sec" data-go="e4">← Zurück</button><span></span></div>
+</section>
+
+<!-- 📖 WÖRTER (DFU-Hilfe) -->
+<section class="page nodfu" id="pW">
+  <h2>📖 Wörter lernen</h2>
+  <div id="wBox"></div>
+</section>
+</main>
+
+<script>
+
+/* =====================================================================
+   Gemeinsamer Code – Datei-Format und PDF
+   (wie beim Hebel-Experiment)
+   - Fortschritts-Dateien (verwürfelt + Prüfsumme, nicht lesbar/bearbeitbar)
+   - kleiner PDF-Generator (Helvetica, ohne externe Bibliothek)
+   - Definition und PDF-Protokoll des Hebel-Experiments
+   ===================================================================== */
+(function (global) {
+'use strict';
+
+/* ---------------- Datei-Format ---------------- */
+// Keine echte Verschlüsselung: Der Inhalt wird nur "verwürfelt" (XOR + Base64),
+// damit man ihn nicht einfach lesen oder bearbeiten kann. Eine Prüfsumme
+// erkennt, wenn jemand die Datei verändert hat.
+const KEY = 'GSIS-Einfache-Maschinen-2026';
+const FORMAT = 'GSIS-MASCH-1';
+const te = new TextEncoder(), td = new TextDecoder();
+
+function b64(u8) { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
+function ub64(s) { const b = atob(s); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+function scramble(u8, app) { const k = te.encode(KEY + app), o = new Uint8Array(u8.length); for (let i = 0; i < u8.length; i++) o[i] = u8[i] ^ k[i % k.length] ^ ((i * 31 + 7) & 255); return o; }
+function checksum(str) { let h1 = 0x811c9dc5, h2 = 0x1234567; for (let i = 0; i < str.length; i++) { const c = str.charCodeAt(i); h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0; h2 = Math.imul(h2 ^ c, 0x5bd1e995) >>> 0; } return h1.toString(36) + h2.toString(36); }
+
+function encode(app, obj) {
+  const json = JSON.stringify(obj), saved = new Date().toISOString();
+  return [FORMAT, app, saved, checksum(KEY + app + saved + json), b64(scramble(te.encode(json), app))].join('|');
+}
+function decode(text) {
+  const parts = String(text || '').trim().split('|');
+  if (parts.length !== 5 || parts[0] !== FORMAT) throw new Error('Das ist keine Datei von dieser Seite.');
+  const [, app, saved, sum, data] = parts;
+  let json;
+  try { json = td.decode(scramble(ub64(data), app)); } catch (e) { throw new Error('Die Datei ist beschädigt oder wurde verändert.'); }
+  if (checksum(KEY + app + saved + json) !== sum) throw new Error('Die Datei ist beschädigt oder wurde verändert.');
+  try { return { app, saved, data: JSON.parse(json) }; } catch (e) { throw new Error('Die Datei ist beschädigt oder wurde verändert.'); }
+}
+// async-Varianten (gleiche Schnittstelle wie vorher)
+async function encrypt(app, obj) { return encode(app, obj); }
+async function decrypt(text) { return decode(text); }
+
+/* ---------------- Dateien ---------------- */
+function download(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000);
+}
+async function saveFile(app, obj, name) {
+  const txt = encode(app, obj);
+  download(new Blob([txt], { type: 'application/octet-stream' }), name);
+}
+function pickFiles(multiple) {
+  return new Promise(res => {
+    const i = document.createElement('input');
+    i.type = 'file'; i.multiple = !!multiple; i.style.display = 'none';
+    i.onchange = async () => { const out = []; for (const f of i.files) out.push({ name: f.name, text: await f.text() }); i.remove(); res(out); };
+    document.body.appendChild(i); i.click();
+  });
+}
+function safeName(s) {
+  s = String(s || '').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/Ä/g, 'Ae').replace(/Ö/g, 'Oe').replace(/Ü/g, 'Ue').replace(/ß/g, 'ss');
+  s = s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  return s || 'ohne-Name';
+}
+function today() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function fmt(x, dig) { if (x === null || x === undefined || isNaN(x)) return '–'; const p = Math.pow(10, dig === undefined ? 2 : dig); return String(Math.round(x * p) / p).replace('.', ','); }
+function parseNum(s) { if (s === null || s === undefined) return NaN; s = String(s).trim().replace(/\s/g, '').replace(',', '.'); return s === '' ? NaN : Number(s); }
+function deDate(iso) { if (!iso) return '–'; const d = new Date(iso); return d.toLocaleDateString('de-DE') + ' ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); }
+
+/* ---------------- Mini-PDF ---------------- */
+const WID = {"F1":[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,761,556,0,222,556,333,1000,556,556,333,1000,667,333,1000,0,611,0,0,222,222,333,333,350,556,1000,333,1000,500,333,944,0,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500],
+"F2":[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,761,556,0,278,556,500,1000,556,556,333,1000,667,333,1000,0,611,0,0,278,278,500,500,350,556,1000,333,1000,556,333,944,0,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556]};
+const CP = {0x20AC:0x80,0x201A:0x82,0x0192:0x83,0x201E:0x84,0x2026:0x85,0x2020:0x86,0x2021:0x87,0x02C6:0x88,0x2030:0x89,0x0160:0x8A,0x2039:0x8B,0x0152:0x8C,0x017D:0x8E,0x2018:0x91,0x2019:0x92,0x201C:0x93,0x201D:0x94,0x2022:0x95,0x2013:0x96,0x2014:0x97,0x02DC:0x98,0x2122:0x99,0x0161:0x9A,0x203A:0x9B,0x0153:0x9C,0x017E:0x9E,0x0178:0x9F};
+const REPL = {'→':'->','←':'<-','₁':'1','₂':'2','≈':'ca.','Δ':'Abw.','≤':'<=','≥':'>=','✓':'ok','✔':'ok','✘':'x','✗':'x','−':'-','⋅':'·','\t':' '};
+function enc(s) {
+  let o = '';
+  for (const ch of String(s == null ? '' : s)) {
+    if (REPL[ch] !== undefined) { o += REPL[ch]; continue; }
+    const c = ch.codePointAt(0);
+    if ((c >= 32 && c < 127) || (c >= 160 && c < 256)) o += String.fromCharCode(c);
+    else if (CP[c]) o += String.fromCharCode(CP[c]);
+    else if (c === 10 || c === 13) o += ' ';
+    else if (c > 0xFFFF || (c >= 0xFE00 && c <= 0xFE0F) || c === 0x200D || (c >= 0x2600 && c <= 0x27BF)) { /* Emoji weglassen */ }
+    else o += '?';
+  }
+  return o;
+}
+function pesc(s) { return s.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)'); }
+function rgb(c) { return (c || [0, 0, 0]).map(v => (v / 255).toFixed(3)).join(' '); }
+
+class MiniPDF {
+  constructor() { this.W = 595.28; this.H = 841.89; this.pages = []; this.images = []; this.addPage(); }
+  /* JPEG (dataURL) einbetten; w,h = Pixelgröße. Gibt Namen zurück. */
+  addImage(dataURL, w, h) {
+    const bin = atob(String(dataURL).split(',')[1] || '');
+    const name = 'Im' + (this.images.length + 1);
+    this.images.push({ name, bin, w, h });
+    return name;
+  }
+  drawImage(name, x, y, w, h) { this.cur.push(`q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${x.toFixed(2)} ${(this.H - y - h).toFixed(2)} cm /${name} Do Q`); }
+  addPage() { this.cur = []; this.pages.push(this.cur); }
+  width(s, size, bold) { const w = WID[bold ? 'F2' : 'F1']; let t = 0; const e = enc(s); for (let i = 0; i < e.length; i++) { const c = e.charCodeAt(i); t += (c >= 32 ? w[c - 32] : 0) || 500; } return t / 1000 * size; }
+  text(x, y, s, o) {
+    o = o || {}; const size = o.size || 10, bold = !!o.bold; let e = enc(s);
+    if (o.align === 'center') x -= this.width(s, size, bold) / 2; else if (o.align === 'right') x -= this.width(s, size, bold);
+    this.cur.push(`BT /${bold ? 'F2' : 'F1'} ${size} Tf ${rgb(o.color)} rg ${x.toFixed(2)} ${(this.H - y).toFixed(2)} Td (${pesc(e)}) Tj ET`);
+  }
+  line(x1, y1, x2, y2, o) { o = o || {}; this.cur.push(`${(o.w || 0.5)} w ${rgb(o.color || [120, 120, 120])} RG ${o.dash ? '[3 2] 0 d' : '[] 0 d'} ${x1.toFixed(2)} ${(this.H - y1).toFixed(2)} m ${x2.toFixed(2)} ${(this.H - y2).toFixed(2)} l S`); }
+  rect(x, y, w, h, o) {
+    o = o || {}; const Y = (this.H - y - h).toFixed(2);
+    let s = `${(o.lw || 0.5)} w [] 0 d `;
+    if (o.fill) s += `${rgb(o.fill)} rg `; if (o.stroke) s += `${rgb(o.stroke)} RG `;
+    s += `${x.toFixed(2)} ${Y} ${w.toFixed(2)} ${h.toFixed(2)} re ` + (o.fill && o.stroke ? 'B' : o.fill ? 'f' : 'S');
+    this.cur.push(s);
+  }
+  wrap(s, maxW, size, bold) {
+    const out = [];
+    String(s == null ? '' : s).split(/\n/).forEach(par => {
+      const words = par.split(/\s+/).filter(Boolean); let line = '';
+      if (!words.length) { out.push(''); return; }
+      words.forEach(w => {
+        const t = line ? line + ' ' + w : w;
+        if (this.width(t, size, bold) <= maxW) line = t;
+        else {
+          if (line) out.push(line);
+          // sehr lange Wörter hart umbrechen
+          while (this.width(w, size, bold) > maxW) { let k = w.length; while (k > 1 && this.width(w.slice(0, k), size, bold) > maxW) k--; out.push(w.slice(0, k)); w = w.slice(k); }
+          line = w;
+        }
+      });
+      out.push(line);
+    });
+    return out;
+  }
+  output() {
+    const objs = [];
+    objs[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+    objs[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+    objs[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+    const kids = [], imgBase = 5 + 2 * this.pages.length;
+    const xo = this.images.length ? ' /XObject << ' + this.images.map((im, j) => `/${im.name} ${imgBase + j} 0 R`).join(' ') + ' >>' : '';
+    this.images.forEach((im, j) => { objs[imgBase + j] = `<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.bin.length} >>\nstream\n${im.bin}\nendstream`; });
+    this.pages.forEach((p, i) => {
+      const po = 5 + 2 * i, co = 6 + 2 * i; kids.push(po + ' 0 R');
+      const data = p.join('\n');
+      objs[po] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${this.W} ${this.H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${xo} >> /Contents ${co} 0 R >>`;
+      objs[co] = `<< /Length ${data.length} >>\nstream\n${data}\nendstream`;
+    });
+    objs[2] = `<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${this.pages.length} >>`;
+    let out = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n'; const off = [];
+    for (let k = 1; k < objs.length; k++) { off[k] = out.length; out += k + ' 0 obj\n' + objs[k] + '\nendobj\n'; }
+    const xr = out.length;
+    out += 'xref\n0 ' + objs.length + '\n0000000000 65535 f \n';
+    for (let k = 1; k < objs.length; k++) out += String(off[k]).padStart(10, '0') + ' 00000 n \n';
+    out += 'trailer\n<< /Size ' + objs.length + ' /Root 1 0 R >>\nstartxref\n' + xr + '\n%%EOF';
+    const u = new Uint8Array(out.length); for (let i = 0; i < out.length; i++) u[i] = out.charCodeAt(i) & 255;
+    return new Blob([u], { type: 'application/pdf' });
+  }
+}
+
+/* Fließtext-Layout mit automatischem Seitenumbruch */
+class FlowPDF extends MiniPDF {
+  constructor(footer) { super(); this.m = 42; this.y = this.m; this.footer = footer || ''; }
+  get cw() { return this.W - 2 * this.m; }
+  ensure(h) { if (this.y + h > this.H - this.m - 18) { this.addPage(); this.y = this.m; } }
+  gap(h) { this.y += h; }
+  h1(t) { this.ensure(40); this.rect(this.m, this.y, this.cw, 30, { fill: [29, 36, 51] }); this.text(this.m + 10, this.y + 20, t, { size: 15, bold: true, color: [255, 255, 255] }); this.y += 40; }
+  h2(t) { this.ensure(34); this.y += 6; this.text(this.m, this.y + 12, t, { size: 12.5, bold: true, color: [30, 64, 175] }); this.line(this.m, this.y + 17, this.m + this.cw, this.y + 17, { color: [242, 183, 5], w: 1.2 }); this.y += 26; }
+  para(t, o) {
+    o = o || {}; const size = o.size || 10, lh = size * 1.35, ind = o.indent || 0;
+    const lines = this.wrap(t, this.cw - ind, size, o.bold);
+    lines.forEach(l => { this.ensure(lh); this.text(this.m + ind, this.y + size, l, { size, bold: o.bold, color: o.color }); this.y += lh; });
+    this.y += o.after === undefined ? 4 : o.after;
+  }
+  box(t, o) { // umrandeter Textkasten (z.B. Schülertext)
+    o = o || {}; const size = o.size || 10, lh = size * 1.35;
+    const lines = this.wrap(t || '(keine Antwort)', this.cw - 16, size);
+    let i = 0;
+    while (i < lines.length) {
+      this.ensure(lh + 12);
+      const room = Math.max(1, Math.floor((this.H - this.m - 18 - this.y - 12) / lh));
+      const part = lines.slice(i, i + room);
+      const h = part.length * lh + 10;
+      this.rect(this.m, this.y, this.cw, h, { fill: o.fill || [246, 248, 252], stroke: [210, 216, 228] });
+      part.forEach((l, k) => this.text(this.m + 8, this.y + 5 + size + k * lh, l, { size, color: t ? [0, 0, 0] : [140, 140, 140] }));
+      this.y += h + 6; i += part.length;
+    }
+  }
+  /* cols: [{w (Anteil), label, align}], rows: [[cell]], cell: string | {t, fill, bold, color} */
+  table(cols, rows, o) {
+    o = o || {}; const size = o.size || 9, lh = size * 1.3, pad = 4;
+    const tot = cols.reduce((a, c) => a + c.w, 0); const ws = cols.map(c => c.w / tot * this.cw);
+    const isO = c => typeof c === 'object' && c !== null;
+    const cellLines = (cell, k, bold) => this.wrap(isO(cell) ? cell.t : cell, ws[k] - 2 * pad, size, bold || (isO(cell) && !!cell.bold));
+    const drawRow = (cells, header) => {
+      const L = cells.map((c, k) => cellLines(c, k, header));
+      const h = Math.max(...L.map(l => l.length)) * lh + 2 * pad;
+      if (!header) this.ensure(h);
+      let x = this.m;
+      cells.forEach((c, k) => {
+        const fill = header ? [235, 239, 247] : (isO(c) && c.fill) || null;
+        this.rect(x, this.y, ws[k], h, { fill: fill || undefined, stroke: [190, 198, 212] });
+        const al = cols[k].align || 'left';
+        L[k].forEach((l, j) => {
+          const tx = al === 'center' ? x + ws[k] / 2 : al === 'right' ? x + ws[k] - pad : x + pad;
+          this.text(tx, this.y + pad + size + j * lh - 1, l, { size, bold: header || (isO(c) && !!c.bold), align: al, color: isO(c) ? c.color : undefined });
+        });
+        x += ws[k];
+      });
+      this.y += h;
+    };
+    const head = cols.map(c => c.label);
+    const hH = Math.max(...head.map((c, k) => cellLines(c, k, true).length)) * lh + 2 * pad;
+    this.ensure(hH + lh * 2 + 2 * pad); drawRow(head, true);
+    rows.forEach(r => {
+      const L = r.map((c, k) => cellLines(c, k));
+      const h = Math.max(...L.map(l => l.length)) * lh + 2 * pad;
+      if (this.y + h > this.H - this.m - 18) { this.addPage(); this.y = this.m; drawRow(head, true); }
+      drawRow(r, false);
+    });
+    this.y += 8;
+  }
+  finish() {
+    const n = this.pages.length;
+    this.pages.forEach((p, i) => { this.cur = p; this.line(this.m, this.H - 30, this.W - this.m, this.H - 30, { color: [200, 200, 200] }); this.text(this.m, this.H - 18, this.footer, { size: 8, color: [110, 110, 110] }); this.text(this.W - this.m, this.H - 18, 'Seite ' + (i + 1) + ' / ' + n, { size: 8, align: 'right', color: [110, 110, 110] }); });
+    return this.output();
+  }
+}
+
+global.HB = { encrypt, decrypt, saveFile, download, pickFiles, safeName, today, fmt, parseNum, deDate, MiniPDF, FlowPDF };
+})(window);
+</script>
+<script>
+/* ================= ☁️ Online speichern (Google Sheets + Drive) – Version 3 (Partnerarbeit) =================
+   Gleicher Baustein für alle Übungsseiten. Die Seite liefert:
+     app, titel, getState(), setState(st|null), getSummary(), onLogin(info), hasProgress()
+     optional: photos() → [{key, ph}]  (ph = {src, w, h, t, fid}),  onPhotos(),  onGroup(gruppe)
+   Partnerarbeit: Cloud.renderGroup(element) zeigt die Gruppe und „Partner hinzufügen“.
+   Server-Adresse: Link-Parameter ?s=<ID>  (oder STANDARD_ID unten eintragen).
+   Ohne Server-ID arbeitet die Seite wie früher nur auf dem Gerät.                           */
+const Cloud=(function(){
+  const STANDARD_ID='';           // optional: ID aus der Web-App-URL …/macros/s/<ID>/exec
+  const LOGIN_KEY='fs-login';
+  const TXT={ok:'☁️ Gespeichert',busy:'⏳ Speichert …',foto:'⏳ Foto wird hochgeladen …',off:'⚠️ Offline – wird später gespeichert',lokal:'💾 Nur auf diesem Gerät'};
+  const ERR={login:'Benutzername oder PIN ist falsch. Versuche es noch einmal.',
+    gesperrt:'Zu viele falsche Versuche. Warte 10 Minuten oder frag deine Lehrerin / deinen Lehrer.',
+    klasse:'Diese Seite ist für deine Klasse nicht freigeschaltet. Frag deine Lehrerin / deinen Lehrer.',
+    netz:'Keine Verbindung zum Internet. Prüfe das WLAN und versuche es noch einmal.',
+    server:'Der Server antwortet nicht richtig. Versuche es gleich noch einmal.',
+    plogin:'Benutzername oder PIN vom Partner ist falsch.',pgesperrt:'Zu viele falsche Versuche mit diesem Benutzernamen. Wartet 10 Minuten.',
+    pklasse:'Diese Seite ist für die Klasse vom Partner nicht freigeschaltet.',pselbst:'Das bist du selbst. Gib den Benutzernamen von deinem Partner ein.',
+    pschon:'Dieser Partner ist schon in eurer Gruppe.',pandere:'Dieser Partner ist schon in einer anderen Gruppe. Er muss dort zuerst „Gruppe verlassen“.',
+    pvoll:'Die Gruppe ist voll (höchstens 4 Personen).',pnicht:'Diese Person ist nicht in der Gruppe.',
+    aktion:'Der Server kennt Partnerarbeit noch nicht. Die Lehrkraft muss die neue Code.gs bereitstellen.'};
+  let C=null,login=null,server='',gruppe=null,grpKnown=false,ready=false,early=false,dirty=false,timer=null,sending=null,lastSent='',lastSendAt=0,suppress=false,status='',photoRun=null,photoFail=0;
+  const qs=new URLSearchParams(location.search);
+  const idOk=s=>/^[A-Za-z0-9_-]{20,}$/.test(s||'');
+  const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}};
+  const lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+  const metaKey=()=>'fs-meta-'+C.app;
+  const meta=()=>lsGet(metaKey())||{};
+  const grpU=()=>gruppe&&gruppe.leiter?gruppe.leiter.u:(login?login.u:'');   // wem gehört der gemeinsame Stand?
+  const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const pageLink=()=>location.origin+location.pathname;
+  const photoList=()=>C.photos?C.photos().filter(p=>p.ph):[];
+  const photosPending=()=>photoList().some(p=>p.ph.src&&!p.ph.fid);
+
+  function setStatus(k){status=k;['cloudStatus','cloudStatus2'].forEach(id=>{const e=document.getElementById(id);if(e){e.textContent=TXT[k]||'';e.className='cstat'+(id==='cloudStatus2'?' big ':' ')+k;}});}
+  function idle(){setStatus(dirty?'busy':photosPending()?(status==='off'?'off':'foto'):'ok');}
+  async function call(s,body,keep){
+    const txt=JSON.stringify(body);
+    const r=await fetch('https://script.google.com/macros/s/'+s+'/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:txt,keepalive:!!keep&&txt.length<60000,redirect:'follow'});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return r.json();
+  }
+  const base=()=>({u:login.u,p:login.p,app:C.app,titel:C.titel,link:pageLink()});
+
+  /* ---- Anmelde-Fenster ---- */
+  function showLogin(s,u,msg){
+    let ov=document.getElementById('fsLogin');if(ov)ov.remove();
+    ov=document.createElement('div');ov.id='fsLogin';ov.className='fs-ov';
+    ov.innerHTML=`<form class="fs-box" autocomplete="on"><h2>👋 Anmelden</h2>
+      <div class="fs-sub">${C.titel}</div>
+      <label for="fsU">Benutzername <span class="fs-sub">(user name)</span></label>
+      <input id="fsU" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" placeholder="z. B. 8b-07">
+      <label for="fsP">PIN <span class="fs-sub">(secret number)</span></label>
+      <input id="fsP" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••">
+      <button class="go" type="submit">Los geht's ▶</button><div class="fs-msg" id="fsMsg"></div></form>`;
+    document.body.appendChild(ov);
+    const uI=ov.querySelector('#fsU'),pI=ov.querySelector('#fsP'),m=ov.querySelector('#fsMsg'),b=ov.querySelector('.go');
+    const say=(cls,t)=>{m.className='fs-msg '+cls;m.textContent=t;};
+    if(u)uI.value=u;if(msg)say('bad',msg);
+    setTimeout(()=>(u?pI:uI).focus(),50);
+    ov.querySelector('form').onsubmit=async e=>{e.preventDefault();
+      const cu=uI.value.trim().toLowerCase(),cp=pI.value.trim();
+      if(!cu||!cp){say('bad','Bitte Benutzername und PIN eingeben.');return;}
+      b.disabled=true;say('info','⏳ Einen Moment …');
+      try{const r=await call(s,{action:'login',u:cu,p:cp,app:C.app,titel:C.titel,link:pageLink()});
+        if(!r.ok){say('bad',ERR[r.err]||ERR.server);b.disabled=false;pI.value='';pI.focus();return;}
+        login={u:cu,p:cp,s,name:r.name||'',voll:r.voll||r.name||'',klasse:r.klasse||''};lsSet(LOGIN_KEY,login);
+        ov.remove();setGroup(r.gruppe);applyServer(r.data);C.onLogin(login);
+      }catch(err){say('bad',ERR.netz);b.disabled=false;}
+    };
+  }
+
+  /* ---- Abgleich Gerät ↔ Server: der neuere Stand gewinnt ---- */
+  function applyServer(d){
+    const m=meta();
+    let localT=m.t||0;
+    if((m.owner&&m.owner!==login.u)||(m.owner&&(m.grp||m.owner)!==grpU())){suppress=true;C.setState(null);suppress=false;localT=0;}  // Stand eines anderen Kindes / einer anderen Gruppe vom Gerät entfernen
+    const serverT=(d&&d.state)?(d.t||0):-1;
+    if(serverT>localT||(serverT>=0&&serverT===localT&&!hasLocal())){
+      suppress=true;C.setState(d.state);suppress=false;
+      lsSet(metaKey(),{owner:login.u,grp:grpU(),t:serverT});lastSent=JSON.stringify(C.getState());dirty=false;
+    }else if(serverT>=0&&serverT===localT){
+      lsSet(metaKey(),{owner:login.u,grp:grpU(),t:localT});lastSent=JSON.stringify(C.getState());dirty=false;   // schon gleich
+      if(early){lastSent='';lsSet(metaKey(),{owner:login.u,grp:grpU(),t:Date.now()});dirty=true;send();}   // Änderungen vor dem Laden (z. B. offline)
+    }else{
+      lsSet(metaKey(),{owner:login.u,grp:grpU(),t:localT});
+      if(localT>0||(!m.owner&&hasLocal())){dirty=true;send();}
+    }
+    ready=true;early=false;idle();syncPhotos();
+    setTimeout(changed,0);   // Änderungen seit dem Öffnen (z. B. Name) jetzt melden
+  }
+  const hasLocal=()=>C.hasProgress?!!C.hasProgress():true;
+
+  function changed(){
+    if(suppress||!login)return;
+    if(!ready){early=true;return;}   // erst nach dem Abgleich mit dem Server – sonst überschreibt ein altes iPad neuere Arbeit
+    syncPhotos();
+    const js=JSON.stringify(C.getState());if(js===lastSent)return;
+    lsSet(metaKey(),{owner:login.u,grp:grpKnown?grpU():(meta().grp||login.u),t:Date.now()});dirty=true;   // Gruppe erst nach dem Laden sicher bekannt
+    if(status!=='off')setStatus('busy');schedule();
+  }
+  function schedule(){if(timer)return;const wait=Math.max(3000,8000-(Date.now()-lastSendAt));timer=setTimeout(()=>{timer=null;send();},wait);}
+  function send(keep){
+    if(!login||!dirty)return Promise.resolve(true);
+    if(sending)return sending;
+    const st=C.getState(),js=JSON.stringify(st);
+    if(js===lastSent){dirty=false;idle();return Promise.resolve(true);}
+    setStatus('busy');
+    sending=call(login.s,Object.assign(base(),{action:'save',t:meta().t||Date.now(),state:st,sum:C.getSummary()}),keep)
+      .then(r=>{if(r.ok){if('gruppe' in r&&JSON.stringify(r.gruppe)!==JSON.stringify(gruppe)){setGroup(r.gruppe);}lastSent=js;dirty=JSON.stringify(C.getState())!==js;idle();return !dirty;}
+        if(r.err==='login'||r.err==='klasse'||r.err==='gesperrt'){forceLogout(ERR[r.err]);return false;}
+        setStatus('off');return false;})
+      .catch(()=>{setStatus('off');return false;})
+      .finally(()=>{sending=null;lastSendAt=Date.now();if(dirty&&login)schedule();});
+    return sending;
+  }
+
+  /* ---- Fotos: hochladen (Google Drive) und auf neuem Gerät wieder holen ---- */
+  function syncPhotos(){
+    if(!login||!C.photos||photoRun)return photoRun||Promise.resolve();
+    photoRun=(async()=>{
+      for(let loop=0;loop<20;loop++){
+        const up=photoList().find(p=>p.ph.src&&!p.ph.fid);
+        const down=photoList().find(p=>p.ph.fid&&!p.ph.src&&!p.ph.missing);
+        const job=up||down;if(!job||!login)break;
+        const ph=job.ph,src=ph.src;
+        if(up)setStatus('foto');
+        try{
+          const r=await call(login.s,Object.assign(base(),up?{action:'photo',key:job.key,data:src,sum:C.getSummary()}:{action:'photoGet',id:ph.fid}));
+          if(!r.ok){
+            if(r.err==='login'||r.err==='klasse'||r.err==='gesperrt'){forceLogout(ERR[r.err]);break;}
+            if(down)ph.missing=true;   // Foto nicht mehr auf dem Server
+            else{photoFail++;setStatus('off');break;}
+          }else if(up){if(ph.src===src){ph.fid=r.id;photoFail=0;}}
+          else ph.src=r.data;
+          C.onPhotos&&C.onPhotos();
+          if(up)changed();
+        }catch(e){photoFail++;setStatus('off');break;}
+      }
+    })().finally(()=>{photoRun=null;if(status!=='off')idle();});
+    return photoRun;
+  }
+
+  /* ---- Partnerarbeit ---- */
+  let grpEl=null;
+  function setGroup(g){gruppe=g||null;grpKnown=true;if(grpEl)renderGroup(grpEl);if(C.onGroup){const sp=suppress;suppress=true;try{C.onGroup(gruppe,login);}finally{suppress=sp;}}}   // ohne „geändert“ (sonst würde der alte Stand hochgeladen)
+  function others(){if(!gruppe||!login)return [];return [gruppe.leiter].concat(gruppe.partner).filter(m=>m.u!==login.u);}
+  function renderGroup(el){
+    grpEl=el;if(!el)return;
+    if(!login){el.innerHTML='';return;}
+    const me=login.u,mem=gruppe?[gruppe.leiter].concat(gruppe.partner):[{u:me,name:login.voll||me}];
+    el.innerHTML=`<div class="grp"><div class="grp-h">👥 Wer arbeitet zusammen? <span class="fs-sub">(group)</span></div>
+      <ul class="grp-l">${mem.map(m=>`<li><span>👤 <b>${esc(m.name)}</b> <span class="fs-sub">${esc(m.u)}</span>${m.u===me?' <span class="grp-du">du</span>':''}</span>
+        ${gruppe&&m.u!==gruppe.leiter.u?`<button class="grp-x" data-u="${esc(m.u)}">${m.u===me?'🚪 Gruppe verlassen':'✖ entfernen'}</button>`:''}</li>`).join('')}</ul>
+      ${mem.length<4?'<button class="btn sec grp-add" type="button">➕ Partner hinzufügen</button>':''}
+      <p class="grp-tip">Dein Partner gibt hier <b>seinen eigenen</b> Benutzernamen und seine PIN ein. Dann wird eure Arbeit für <b>alle in der Gruppe</b> gespeichert.
+      Arbeitet zusammen an <b>einem</b> iPad. <span class="en">(your partner logs in here – the work is saved for everybody)</span></p></div>`;
+    const add=el.querySelector('.grp-add');if(add)add.onclick=()=>addDialog();
+    el.querySelectorAll('.grp-x').forEach(b=>{let arm=false;b.onclick=async()=>{
+      const self=b.dataset.u===me;
+      if(!arm){arm=true;b.classList.add('arm');b.textContent=self?'⚠️ Wirklich verlassen? Du behältst eine Kopie. Nochmal tippen!':'⚠️ Wirklich entfernen? Nochmal tippen!';setTimeout(()=>{arm=false;renderGroup(el);},5000);return;}
+      b.disabled=true;b.textContent='⏳ …';
+      try{await send();const r=await call(login.s,Object.assign(base(),{action:'partnerWeg',pu:b.dataset.u}));
+        if(!r.ok){alertBox(ERR[r.err]||ERR.server);if(r.gruppe!==undefined)setGroup(r.gruppe);renderGroup(el);return;}
+        if(self){lsSet(metaKey(),null);lastSent='';suppress=true;C.setState(null);suppress=false;location.reload();return;}
+        setGroup(r.gruppe);dirty=true;lastSent='';send();
+      }catch(e){alertBox(ERR.netz);renderGroup(el);}};});
+  }
+  function alertBox(t){const ov=document.createElement('div');ov.className='fs-ov';ov.innerHTML=`<div class="fs-box"><p style="font-size:18px">${esc(t)}</p><button class="go" type="button">OK</button></div>`;ov.querySelector('.go').onclick=()=>ov.remove();document.body.appendChild(ov);}
+  function addDialog(){
+    const ov=document.createElement('div');ov.className='fs-ov';
+    ov.innerHTML=`<form class="fs-box" autocomplete="off"><h2>👥 Partner hinzufügen</h2>
+      <div class="fs-sub">Gib das iPad deinem Partner. Er tippt <b>seine eigenen</b> Daten ein. <span class="en">(partner types his/her own login)</span></div>
+      <label for="gpU">Benutzername vom Partner <span class="fs-sub">(user name)</span></label>
+      <input id="gpU" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="z. B. 8b-12">
+      <label for="gpP">PIN vom Partner <span class="fs-sub">(secret number)</span></label>
+      <input id="gpP" type="password" inputmode="numeric" autocomplete="new-password" placeholder="••••">
+      <button class="go" type="submit">Verbinden 🤝</button><button class="go grp-cancel" type="button">Abbrechen</button><div class="fs-msg" id="gpMsg"></div></form>`;
+    document.body.appendChild(ov);
+    const uI=ov.querySelector('#gpU'),pI=ov.querySelector('#gpP'),m=ov.querySelector('#gpMsg'),b=ov.querySelector('.go');
+    const say=(cls,t)=>{m.className='fs-msg '+cls;m.innerHTML=t;};
+    ov.querySelector('.grp-cancel').onclick=()=>ov.remove();
+    setTimeout(()=>uI.focus(),50);
+    let force=false;
+    ov.querySelector('form').onsubmit=async e=>{e.preventDefault();
+      const pu=uI.value.trim().toLowerCase(),pp=pI.value.trim();
+      if(!pu||!pp){say('bad','Bitte Benutzername und PIN eingeben.');return;}
+      b.disabled=true;say('info','⏳ Einen Moment …');
+      try{await send();
+        const r=await call(login.s,Object.assign(base(),{action:'partnerAdd',pu,pp,force}));
+        if(!r.ok){
+          if(r.err==='peigen'){force=true;b.disabled=false;b.textContent='Trotzdem verbinden 🤝';
+            say('bad',`⚠️ ${esc(r.name||pu)} hat an dieser Seite schon <b>allein</b> gearbeitet. Wenn ihr verbindet, arbeitet ${esc(r.name||pu)} ab jetzt mit <b>eurer</b> Arbeit weiter. (Die eigene Arbeit wird für die Lehrkraft gesichert.)`);return;}
+          if(r.gruppe!==undefined)setGroup(r.gruppe);
+          say('bad',ERR[r.err]||ERR.server);b.disabled=false;pI.value='';return;}
+        ov.remove();setGroup(r.gruppe);dirty=true;lastSent='';send();
+      }catch(err){say('bad',ERR.netz);b.disabled=false;}
+    };
+  }
+
+  let loading=false;
+  function loadNow(){   // ersten Stand vom Server holen; ohne Internet: später nochmal versuchen
+    if(!login||ready||loading)return;loading=true;
+    call(login.s,Object.assign(base(),{action:'load'}))
+      .then(r=>{if(r.ok){setGroup(r.gruppe);applyServer(r.data);}else if(r.err==='login'||r.err==='klasse'||r.err==='gesperrt')forceLogout(ERR[r.err]);else{setStatus('off');setTimeout(loadNow,15000);}})
+      .catch(()=>{setStatus('off');setTimeout(loadNow,15000);})
+      .finally(()=>{loading=false;});
+  }
+
+  function flush(){if(dirty&&login){clearTimeout(timer);timer=null;send(true);}}
+  function forceLogout(msg){const s=login.s,u=login.u;login=null;gruppe=null;grpKnown=false;ready=false;lsSet(LOGIN_KEY,null);setStatus('');showLogin(s,u,msg);}
+
+  return {
+    init(opts){C=opts;
+      window.addEventListener('online',()=>{if(login&&!ready){loadNow();return;}if(dirty)send();syncPhotos();});
+      document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush();});
+      window.addEventListener('pagehide',flush);
+      setInterval(()=>{if(dirty&&!sending)send();if(photosPending())syncPhotos();},30000);
+      const sP=qs.get('s'),uP=(qs.get('u')||'').trim().toLowerCase();
+      login=lsGet(LOGIN_KEY);
+      const s=idOk(sP)?sP:(login&&idOk(login.s)?login.s:(idOk(STANDARD_ID)?STANDARD_ID:''));
+      if(!s){login=null;setStatus('lokal');return;}
+      server=s;
+      if(login&&(login.s!==s||(uP&&uP!==login.u))){login=null;lsSet(LOGIN_KEY,null);}
+      if(!login){showLogin(s,uP);return;}
+      C.onLogin(login);setStatus('busy');
+      loadNow();
+    },
+    changed,
+    async now(){if(!login)return false;if(dirty||lastSent==='')dirty=true;await send();await syncPhotos();return !dirty&&!photosPending();},
+    active:()=>!!login,
+    configured:()=>!!server,
+    user:()=>login,
+    gruppe:()=>gruppe,
+    partnerNamen:()=>others().map(m=>m.name),
+    renderGroup,
+    /* Abmelden. Liefert false, wenn noch nicht alles gespeichert ist (dann force=true zum Erzwingen). */
+    async logout(force){
+      if(!login)return true;
+      if(dirty||photosPending()){await send();await syncPhotos();if((dirty||photosPending())&&!force)return false;}
+      const s=login.s;login=null;gruppe=null;grpKnown=false;ready=false;lsSet(LOGIN_KEY,null);lsSet(metaKey(),null);lastSent='';dirty=false;setStatus('');
+      suppress=true;C.setState(null);suppress=false;showLogin(s,'');return true;
+    }
+  };
+})();
+
+
+/* =====================================================================
+   Flaschenzug und schiefe Ebene – Seitenlogik
+   ===================================================================== */
+const {fmt,parseNum}=HB;
+const APP_ID='flaschenzug-ebene';
+const KEY='flaschenzug_ebene_v1';
+const TITEL='Einfache Maschinen: Flaschenzug und schiefe Ebene';
+const $=id=>document.getElementById(id);
+function el(t,c,h){const e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.innerHTML=h;return e;}
+function toast(t,ms){const d=el('div','toast',t);document.body.appendChild(d);setTimeout(()=>d.remove(),ms||3500);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+const plainT=s=>{const d=document.createElement('div');d.innerHTML=String(s==null?'':s);return (d.textContent||'').replace(/\s+/g,' ').trim();};
+const mmss=s=>{s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+const cut=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s;
+const num=v=>parseNum(v);
+const has=v=>!isNaN(parseNum(v));
+const FG='F<sub>G</sub>',FZ='F<sub>Z</sub>',FH='F<sub>H</sub>';
+
+/* ---------- Foto aufnehmen und verkleinern ---------- */
+function takePhoto(){
+  return new Promise((res,rej)=>{
+    const i=document.createElement('input');i.type='file';i.accept='image/*';i.setAttribute('capture','environment');i.style.display='none';
+    i.onchange=()=>{const f=i.files[0];i.remove();if(!f){res(null);return;}
+      const url=URL.createObjectURL(f),img=new Image();
+      img.onload=()=>{const M=900,sc=Math.min(1,M/Math.max(img.naturalWidth,img.naturalHeight));
+        const w=Math.round(img.naturalWidth*sc),h=Math.round(img.naturalHeight*sc),c=document.createElement('canvas');c.width=w;c.height=h;
+        const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);URL.revokeObjectURL(url);
+        res({src:c.toDataURL('image/jpeg',0.6),w,h,t:new Date().toISOString()});};
+      img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('Das Bild kann nicht gelesen werden.'));};
+      img.src=url;};
+    document.body.appendChild(i);i.click();
+  });
+}
+function zoom(src){const o=el('div','overlay',`<img src="${src}">`);o.onclick=()=>o.remove();document.body.appendChild(o);}
+function photoBlock(getObj,onChange){
+  const box=el('div','photo');
+  function draw(){const ph=getObj().photo;box.innerHTML='';
+    if(ph&&ph.src){const im=el('img');im.src=ph.src;im.onclick=()=>zoom(ph.src);box.appendChild(im);box.appendChild(el('span','pt','✅ Foto vom '+HB.deDate(ph.t)+(Cloud.active()?(ph.fid?' · ☁️ gespeichert':' · ⏳ wird hochgeladen'):'')));}
+    else if(ph){box.appendChild(el('div','phwait',ph.missing?'⚠️ Foto nicht mehr online':ph.fid?'⏳ Foto wird geladen …':'📱 Foto ist auf einem anderen iPad (noch nicht hochgeladen)'));box.appendChild(el('span','pt','✅ Foto vom '+HB.deDate(ph.t)));}
+    const b=el('button','btn '+(ph?'sec':'yellow'),ph?'📷 Neues Foto':'📷 Foto machen');
+    b.onclick=async()=>{try{const r=await takePhoto();if(!r)return;getObj().photo=r;save();draw();onChange&&onChange();}
+      catch(e){toast('❌ '+e.message,5000);}};
+    box.appendChild(b);}
+  draw();box._draw=draw;box.classList.add('phbox');return box;
+}
+
+/* ---------- Skizze: Rollen und Flaschenzug ----------
+   o = {n: tragende Seile, dir: 'down' (Zug nach unten über feste Rolle) | 'up' (Zug nach oben am unteren Block),
+        k: Anzahl Massestücke, nums: Seile nummerieren, label, F: Text am Kraftmesser}                         */
+function pulleyFig(o){
+  const n=o.n,dir=o.dir||'down',k=o.k||2,d=40,R=18,x0=40,yU=56,yL=170,rope='#7c4a1e',red='#dc2626';
+  const x=i=>x0+i*d;
+  const nP=dir==='down'?n:n-1;                       // Anzahl Rollen
+  const pos=j=>dir==='down'?(((n-1-j)%2===0)?'top':'bot'):(((n-2-j)%2===0)?'bot':'top');
+  const W=Math.max(o.label?240:0,x(dir==='down'?n:n-1)+70),Hh=n===1?250:300;
+  let s=`<svg viewBox="0 0 ${W} ${Hh}" class="pfig" style="width:${W}px"><rect x="8" y="6" width="${W-16}" height="12" rx="3" fill="#9aa3b2"/>`;
+  const wheel=(cx,cy,lose)=>`<circle cx="${cx}" cy="${cy}" r="${R}" fill="${lose?'#fde68a':'#e2e8f0'}" stroke="${lose?'#a16207':'#475569'}" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="3.5" fill="#475569"/>`;
+  const bots=[],tops=[];for(let j=0;j<nP;j++)(pos(j)==='top'?tops:bots).push(x0+(j+.5)*d);
+  const anchorTop=nP>0?pos(0)==='bot':false;
+  // Seil
+  let p='',y;
+  if(n===1&&dir==='down'){p=`M${x(0)} ${yL+20} V${yU}`;y=yU;}
+  else if(anchorTop){p=`M${x(0)} 18 V${yL}`;y=yL;}
+  else{p=`M${x(0)} ${yL+R+4} V${yU}`;y=yU;}
+  for(let j=0;j<nP;j++){
+    const top=pos(j)==='top';
+    p+=` A${d/2} ${d/2} 0 0 ${top?1:0} ${x(j+1)} ${top?yU:yL}`;
+    if(j<nP-1)p+=` V${top?yL:yU}`;
+  }
+  let meterX,meterTop,up=false;
+  if(dir==='down'){meterX=x(n);p+=` V${n===1?130:150}`;meterTop=n===1?130:150;}
+  else{meterX=x(n-1);p+=` V${yU+64}`;meterTop=yU+64;up=true;}
+  // Aufhängungen oben
+  tops.forEach(cx=>{s+=`<line x1="${cx}" y1="18" x2="${cx}" y2="${yU-R}" stroke="#475569" stroke-width="4"/>`;});
+  if(anchorTop)s+=`<circle cx="${x(0)}" cy="20" r="3" fill="#475569"/>`;
+  s+=`<path d="${p}" fill="none" stroke="${rope}" stroke-width="3"/>`;
+  tops.forEach(cx=>{s+=wheel(cx,yU,false);});
+  bots.forEach(cx=>{s+=wheel(cx,yL,true);});
+  // unterer Block + Last
+  let lx;
+  if(bots.length||!anchorTop&&!(n===1)){
+    const xs=bots.slice();if(!anchorTop)xs.push(x(0));
+    const a=Math.min(...xs)-(bots.length?6:4),b=Math.max(...xs)+(bots.length?6:4);
+    bots.forEach(cx=>{s+=`<line x1="${cx}" y1="${yL}" x2="${cx}" y2="${yL+R+4}" stroke="#a16207" stroke-width="3"/>`;});
+    s+=`<rect x="${a}" y="${yL+R+4}" width="${b-a}" height="7" rx="3" fill="#a16207"/>`;
+    lx=(a+b)/2;y=yL+R+11;
+  }else{lx=x(0);y=yL+20;}
+  let t=`<line x1="${lx}" y1="${y}" x2="${lx}" y2="${y+12}" stroke="#222" stroke-width="2"/>`,yy=y+12;
+  for(let i=0;i<k;i++){t+=`<rect x="${lx-15}" y="${yy}" width="30" height="9" rx="2" fill="#222"/>`;yy+=11;}
+  s+=t+`<text x="${lx+21}" y="${yy-3}" font-size="13" font-weight="700">Last</text>`;
+  // Kraftmesser
+  const y0=up?meterTop-54:meterTop;
+  s+=`<rect x="${meterX-9}" y="${y0}" width="18" height="54" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>`+
+    (up?`<path d="M${meterX} ${y0} v-14 m-7 8 l7 -8 l7 8" fill="none" stroke="#2563eb" stroke-width="3"/>`:`<path d="M${meterX} ${y0+54} v14 m-7 -8 l7 8 l7 -8" fill="none" stroke="#2563eb" stroke-width="3"/>`)+
+    `<text x="${meterX+13}" y="${y0+(up?20:38)}" font-size="13" font-weight="700" fill="#2563eb">${o.F===undefined?'F<tspan font-size="9" dy="3">Z</tspan>':o.F}</text>`;
+  // Nummern
+  if(o.nums){for(let i=0;i<n;i++){const yy2=up&&i===n-1?yL-34:(yU+yL)/2+(i%2)*20-10;
+    s+=`<circle cx="${x(i)-11}" cy="${yy2}" r="9" fill="${red}"/><text x="${x(i)-11}" y="${yy2+4.5}" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">${i+1}</text>`;}}
+  if(o.label)s+=`<text x="${W/2}" y="${Hh-6}" font-size="14" text-anchor="middle" font-weight="700">${o.label}</text>`;
+  return s+'</svg>';
+}
+
+/* ---------- Skizze: schiefe Ebene ----------  o = {h, l (Verhältnis), label, lbl:{l,h}, F:boolean, w (px Länge)} */
+function rampFig(o){
+  const L=o.w||300,ratio=o.h/o.l,H=L*ratio,B=Math.sqrt(L*L-H*H),X0=24,Y0=H+40,W=B+X0+70,Hh=Y0+40;
+  const a=Math.atan2(H,B),deg=a*180/Math.PI;
+  let s=`<svg viewBox="0 0 ${W} ${Hh}" class="pfig" style="width:${Math.min(W,o.maxw||W)}px">`;
+  s+=`<polygon points="${X0},${Y0} ${X0+B},${Y0} ${X0+B},${Y0-H}" fill="#fef3c7" stroke="#a16207" stroke-width="2.5"/>`;
+  s+=`<line x1="4" y1="${Y0}" x2="${W-4}" y2="${Y0}" stroke="#64748b" stroke-width="2"/>`;
+  s+=`<rect x="${X0+B-10}" y="${Y0-10}" width="10" height="10" fill="none" stroke="#a16207"/>`;
+  // Beschriftung
+  const lb=o.lbl||{l:'l',h:'h'};
+  const px=X0+B*0.62,py=Y0-H*0.62;
+  s+=`<text x="${px+20*Math.sin(a)}" y="${py+20*Math.cos(a)+6}" font-size="16" font-weight="700" fill="#a16207" text-anchor="middle">${lb.l}</text>`;
+  s+=`<text x="${X0+B+8}" y="${Y0-H/2+5}" font-size="16" font-weight="700" fill="#a16207">${lb.h}</text>`;
+  // Wagen
+  if(o.cart!==false){
+    const cx=X0+B*0.45,cy=Y0-H*0.45;
+    s+=`<g transform="translate(${cx} ${cy}) rotate(${-deg})"><rect x="-22" y="-24" width="44" height="18" rx="3" fill="#60a5fa" stroke="#1e40af" stroke-width="2"/><circle cx="-13" cy="-4" r="5" fill="#1e293b"/><circle cx="13" cy="-4" r="5" fill="#1e293b"/>`;
+    if(o.F)s+=`<line x1="22" y1="-15" x2="88" y2="-15" stroke="#2563eb" stroke-width="3"/><path d="M88 -15 l-9 -6 m9 6 l-9 6" stroke="#2563eb" stroke-width="3" fill="none"/><text x="58" y="-24" font-size="14" font-weight="700" fill="#2563eb">F<tspan font-size="10" dy="3">Z</tspan></text>`;
+    s+=`</g>`;
+    if(o.F){s+=`<line x1="${cx}" y1="${cy-12}" x2="${cx}" y2="${cy+40}" stroke="#dc2626" stroke-width="3"/><path d="M${cx} ${cy+40} l-6 -9 m6 9 l6 -9" stroke="#dc2626" stroke-width="3" fill="none"/><text x="${cx-30}" y="${cy+40}" font-size="14" font-weight="700" fill="#dc2626">F<tspan font-size="10" dy="3">G</tspan></text>`;}
+  }
+  if(o.label)s+=`<text x="${W/2}" y="${Hh-8}" font-size="14" text-anchor="middle" font-weight="700">${o.label}</text>`;
+  return s+'</svg>';
+}
+/* ===================== Definitionen ===================== */
+const nEq='n =';
+/* Übungen Teil 1 (Theorie Flaschenzug) */
+const EX_F1=[
+  {id:'fp1',t:'num',est:45,q:'Wie viele Seile tragen die lose Rolle mit der Last? Zähle die tragenden Seile.',fig:()=>pulleyFig({n:2,dir:'up',k:2}),pre:nEq,a:2,unit:'',
+    hint:'Zähle die Seile, die vom unteren Teil (gelbe Rolle mit Last) nach oben gehen. Hier ziehst du nach <b>oben</b> – dein Seil zählt mit.',sol:'2 Seile tragen die lose Rolle: das feste Seilende und das Seil, an dem du ziehst.'},
+  {id:'fp2',t:'num',est:45,q:'Wie viele tragende Seile hat dieser Flaschenzug?',fig:()=>pulleyFig({n:4,dir:'down',k:4}),pre:nEq,a:4,unit:'',
+    hint:'Zähle nur die Seile zwischen oben und dem unteren Rollenblock (gelb). Das Seil zum Kraftmesser geht nach <b>unten</b> – es zählt nicht.',sol:'4 Seile halten den unteren Rollenblock. Das Zugseil nach unten zählt nicht.'},
+  {id:'fp3',t:'num',est:45,q:'Und dieser Flaschenzug? Wie viele tragende Seile hat er?',fig:()=>pulleyFig({n:3,dir:'down',k:3}),pre:nEq,a:3,unit:'',
+    hint:'Schau genau: Ein Seilende ist <b>am unteren Block</b> festgemacht. Es geht nach oben und zählt mit. Das Zugseil nach unten zählt nicht.',sol:'3 Seile: das Seil, das am unteren Block festgemacht ist, und die 2 Seile um die lose Rolle.'},
+  {id:'fp4',t:'num',est:75,q:`Eine Last hat ${FG} = 60 N. Du hebst sie mit einer losen Rolle (n = 2). Wie groß ist die Zugkraft?`,pre:`${FZ} =`,a:30,unit:'N',
+    hint:`${FZ} = ${FG} : n`,sol:`${FZ} = 60 N : 2 = 30 N`},
+  {id:'fp5',t:'num',est:75,q:`Ein Flaschenzug hat n = 4 tragende Seile. Die Last hat ${FG} = 200 N. Wie groß ist die Zugkraft?`,pre:`${FZ} =`,a:50,unit:'N',
+    hint:`${FZ} = ${FG} : n`,sol:`${FZ} = 200 N : 4 = 50 N`},
+  {id:'fp6',t:'num',est:75,q:'Ein Flaschenzug hat n = 4 tragende Seile. Du hebst die Last um h = 50 cm. Wie lang ist der Zugweg s?',pre:'s =',a:200,unit:'cm',
+    hint:'s = n · h. Mit weniger Kraft musst du länger ziehen.',sol:'s = 4 · 50 cm = 200 cm (= 2 m)'},
+  {id:'fp7',t:'mc',est:40,q:'Was macht eine <b>feste</b> Rolle?',opts:['Sie halbiert die Kraft.','Sie ändert nur die Richtung der Kraft.','Sie verdoppelt den Zugweg.'],c:1,
+    why:['Bei der festen Rolle trägt nur <b>1</b> Seil die Last. Die Kraft bleibt gleich: F<sub>Z</sub> = F<sub>G</sub>.','','Bei der festen Rolle ist der Zugweg so lang wie die Hubhöhe: s = h.'],sol:'F<sub>Z</sub> = F<sub>G</sub>, aber du kannst nach unten ziehen.'},
+  {id:'fp8',t:'mc',est:40,q:'Ein Flaschenzug spart Kraft. Was ist der „Preis“ dafür?',opts:['Man muss länger am Seil ziehen.','Die Last wird schwerer.','Man braucht weniger Weg.'],c:0,
+    why:['','Die Last bleibt gleich schwer. Denk an die Goldene Regel.','Denk an die Goldene Regel: Was man an Kraft spart, muss man an Weg zusetzen.'],sol:'Goldene Regel: Was man an Kraft spart, muss man an Weg zusetzen.'},
+  {id:'fp9',t:'num',est:90,q:`Goldene Regel: Eine Last hat ${FG} = 120 N. Sie wird h = 1 m gehoben. Der Zugweg ist s = 3 m. Wie groß ist die Zugkraft?`,pre:`${FZ} =`,a:40,unit:'N',
+    hint:`${FZ} · s = ${FG} · h. Also: ${FZ} = ${FG} · h : s`,sol:`${FZ} = 120 N · 1 m : 3 m = 40 N`}
+];
+/* Übungen Teil 2 (Theorie schiefe Ebene) */
+const twoRamps=()=>rampFig({h:1,l:2,w:200,label:'Rampe A',cart:false,lbl:{l:'',h:'h'}})+rampFig({h:1,l:4,w:400,label:'Rampe B',cart:false,lbl:{l:'',h:'h'}});
+const threeRamps=()=>rampFig({h:1,l:1.5,w:150,label:'A',cart:false,lbl:{l:'',h:''}})+rampFig({h:1,l:2,w:200,label:'B',cart:false,lbl:{l:'',h:''}})+rampFig({h:1,l:3,w:300,label:'C',cart:false,lbl:{l:'',h:''}});
+const EX_E1=[
+  {id:'ep1',t:'mc',est:45,q:'Beide Rampen sind <b>gleich hoch</b>. Bei welcher Rampe brauchst du <b>weniger</b> Kraft?',fig:twoRamps,opts:['Rampe A','Rampe B','Bei beiden gleich viel'],c:1,
+    why:['Rampe A ist steiler. Steiler → mehr Kraft.','','Die Kraft hängt von h : l ab. Rampe B ist länger.'],sol:'Rampe B ist länger und flacher. Flacher → weniger Kraft (aber ein längerer Weg).'},
+  {id:'ep2',t:'num',est:80,q:`Ein Wagen hat ${FG} = 40 N. Die Rampe ist h = 50 cm hoch und l = 200 cm lang. Wie groß ist die Zugkraft?`,pre:`${FZ} =`,a:10,unit:'N',
+    hint:`${FZ} = ${FG} · h : l. Die Rampe ist 4-mal so lang wie hoch.`,sol:`${FZ} = 40 N · 50 cm : 200 cm = 10 N`},
+  {id:'ep3',t:'num',est:80,q:`Ein Rollstuhl mit Person hat ${FG} = 900 N. Die Rampe ist h = 1 m hoch und l = 6 m lang. Wie groß ist die Zugkraft (ohne Reibung)?`,pre:`${FZ} =`,a:150,unit:'N',
+    hint:`${FZ} = ${FG} · h : l`,sol:`${FZ} = 900 N · 1 m : 6 m = 150 N`},
+  {id:'ep4',t:'num',est:90,q:`Eine Last hat ${FG} = 600 N. Du willst nur mit ${FZ} = 150 N ziehen. Die Höhe ist h = 1 m. Wie lang muss die Rampe sein?`,pre:'l =',a:4,unit:'m',
+    hint:`${FG} : ${FZ} = l : h. Also: l = h · ${FG} : ${FZ}`,sol:'l = 1 m · 600 N : 150 N = 4 m'},
+  {id:'ep5',t:'mc',est:45,q:'Eine Rampe ist 3-mal so lang wie hoch (l = 3 · h). Wie groß ist die Zugkraft?',opts:[`${FZ} = ${FG} : 3`,`${FZ} = ${FG} · 3`,`${FZ} = ${FG}`],c:0,
+    why:['','Mit der Rampe brauchst du <b>weniger</b> Kraft, nicht mehr.',`${FZ} = ${FG} gilt nur, wenn du senkrecht hebst.`],sol:`${FZ} = ${FG} · h : l = ${FG} : 3`},
+  {id:'ep6',t:'mc',est:40,q:'Was ist die <b>Hangabtriebskraft</b>?',opts:['Die Kraft, die die Last auf der schiefen Ebene nach unten zieht.','Die Gewichtskraft der Last.','Die Kraft, mit der die Rampe die Last hält.'],c:0,
+    why:['','Die Hangabtriebskraft ist nur ein <b>Teil</b> der Gewichtskraft. Sie ist kleiner.','Lies noch einmal Abschnitt ①: Die Last will die Rampe hinunter rollen.'],sol:`Die Hangabtriebskraft ${FH} zieht die Last die Rampe hinunter. Ohne Reibung gilt ${FZ} = ${FH}.`},
+  {id:'ep7',t:'mc',est:40,q:'Warum baut man <b>Serpentinen</b> (Zickzack-Straßen) auf einen Berg?',opts:['Der Weg ist länger, dafür braucht man weniger Kraft.','Der Weg ist kürzer.','Man spart Arbeit.'],c:0,
+    why:['','Serpentinen machen den Weg <b>länger</b>, nicht kürzer.','Arbeit spart man nicht (Goldene Regel). Man spart Kraft.'],sol:'Die Straße ist nicht so steil. Man braucht weniger Kraft, fährt aber einen längeren Weg.'}
+];
+
+/* Experiment Teil 1 */
+const FZ_ROWS=[
+  {id:'V1',n:1,dir:'down',k:2,title:'V1 · Die feste Rolle',text:'Die Rolle hängt fest oben am Stativ. Die Last hängt an einem Seilende. Du ziehst am anderen Seilende mit dem Kraftmesser nach unten.'},
+  {id:'V2',n:2,dir:'up',k:2,title:'V2 · Die lose Rolle',text:'Ein Seilende ist oben am Stativ fest. Das Seil läuft unter der losen Rolle durch. Die Last hängt an der losen Rolle. Du ziehst mit dem Kraftmesser nach oben.'},
+  {id:'V3',n:4,dir:'down',k:4,title:'V3 · Flaschenzug mit 4 Rollen',text:'Oben hängen 2 feste Rollen, unten 2 lose Rollen (der untere Rollenblock). Die Last hängt am unteren Rollenblock. Du ziehst nach unten.'},
+  {id:'V4',n:null,title:'V4 · Euer eigener Flaschenzug',text:'Baut einen <b>anderen</b> Flaschenzug. Ideen: 1 lose und 2 feste Rollen · 2 lose und 2 feste Rollen, aber Zug nach <b>oben</b> am unteren Block · oder der Flaschenzug aus V3 mit einer schwereren Last. Zählt die tragenden Seile selbst.'}
+];
+/* Experiment Teil 2 */
+const SE_ROWS=[{id:'E1',h:'ca. 10 cm'},{id:'E2',h:'ca. 20 cm'},{id:'E3',h:'ca. 30 cm'},{id:'E4',h:'ca. 40 cm'}];
+
+/* Auswertung: „Was fällt dir auf?“ */
+const DISC={
+  fz:[
+    {id:'fd1',t:'mc',est:50,q:`Vergleiche die Spalten <b>${FG} : ${FZ}</b> und <b>n</b>. Was fällt dir auf?`,opts:[`${FG} : ${FZ} ist ungefähr so groß wie n.`,`${FG} : ${FZ} ist ungefähr doppelt so groß wie n.`,`${FG} : ${FZ} hat nichts mit n zu tun.`],c:0,
+      why:['','Schau genau: Bei n = 2 ist '+FG+' : '+FZ+' ungefähr 2, nicht 4.','Schau in deine Tabelle: Wird n größer, wird auch '+FG+' : '+FZ+' größer.'],sol:`Die Zugkraft ist ungefähr n-mal kleiner: ${FZ} ≈ ${FG} : n.`},
+    {id:'fd2',t:'mc',est:50,q:'Vergleiche die Spalten <b>s : h</b> und <b>n</b>. Was fällt dir auf?',opts:['s : h ist ungefähr so groß wie n.','s : h ist immer ungefähr 1.','s : h ist ungefähr halb so groß wie n.'],c:0,
+      why:['','Das stimmt nur für die feste Rolle (n = 1). Schau auf die anderen Zeilen.','Schau genau: Bei n = 4 ist s : h ungefähr 4.'],sol:'Der Zugweg ist n-mal so lang wie die Hubhöhe: s = n · h.'},
+    {id:'fd3',t:'mc',est:50,q:`Vergleiche die Spalten <b>${FZ} · s</b> und <b>${FG} · h</b>. Was fällt dir auf?`,opts:['Sie sind ungefähr gleich groß. (Meistens ist '+FZ+' · s ein bisschen größer.)',`${FZ} · s ist viel kleiner als ${FG} · h.`,`${FZ} · s ist ungefähr n-mal so groß wie ${FG} · h.`],c:0,
+      why:['','Schau genau: Die Zahlen in den beiden Spalten sind fast gleich.','Schau genau: Die Zahlen in den beiden Spalten sind fast gleich.'],sol:`Das ist die Goldene Regel: ${FZ} · s = ${FG} · h. Der Flaschenzug spart Kraft, aber keine Arbeit. Wegen der Reibung ist ${FZ} · s etwas größer.`}
+  ],
+  se:[
+    {id:'sd1',t:'mc',est:50,q:`Vergleiche die Spalten <b>${FG} : ${FZ}</b> und <b>l : h</b>. Was fällt dir auf?`,opts:['Sie sind ungefähr gleich groß.',`${FG} : ${FZ} ist immer ungefähr 1.`,`${FG} : ${FZ} ist ungefähr so groß wie h : l.`],c:0,
+      why:['',`Dann wäre ${FZ} so groß wie ${FG}. Schau in deine Tabelle.`,'h : l ist kleiner als 1. Schau noch einmal auf die Zahlen.'],sol:`${FG} : ${FZ} = l : h. Ist die Rampe 4-mal so lang wie hoch, brauchst du nur ein Viertel der Kraft.`},
+    {id:'sd2',t:'mc',est:40,q:`Was passiert mit ${FZ}, wenn die Rampe höher (steiler) wird? Schau in deine Tabelle.`,opts:[`${FZ} wird größer.`,`${FZ} wird kleiner.`,`${FZ} bleibt gleich.`],c:0,
+      why:['','Schau in deine Tabelle: Bei großem h ist '+FZ+' größer.','Schau in deine Tabelle: '+FZ+' ändert sich mit h.'],sol:'Je steiler die schiefe Ebene, desto größer die Zugkraft.'},
+    {id:'sd3',t:'mc',est:50,q:`Vergleiche die Spalten <b>${FZ} · l</b> und <b>${FG} · h</b>. Was fällt dir auf?`,opts:['Sie sind ungefähr gleich groß. (Meistens ist '+FZ+' · l ein bisschen größer.)',`${FZ} · l ist viel kleiner als ${FG} · h.`,`${FZ} · l ist doppelt so groß wie ${FG} · h.`],c:0,
+      why:['','Schau genau: Die Zahlen in den beiden Spalten sind fast gleich.','Schau genau: Die Zahlen in den beiden Spalten sind fast gleich.'],sol:`Das ist die Goldene Regel: ${FZ} · l = ${FG} · h. Die schiefe Ebene spart Kraft, aber keine Arbeit.`}
+  ]
+};
+const REASONS={
+  fz:[
+    {id:'r1',t:'Es gibt Reibung in den Rollen.',ok:true},
+    {id:'x1',t:'Ein Flaschenzug spart Arbeit.',ok:false},
+    {id:'r2',t:'Die Seile waren nicht genau parallel (sie waren schräg).',ok:true},
+    {id:'r3',t:'Der Kraftmesser war nicht auf Null gestellt.',ok:true},
+    {id:'x2',t:'Die Rollen sind rund.',ok:false},
+    {id:'r4',t:'Wir haben nicht gleichmäßig gezogen. Der Kraftmesser hat gewackelt.',ok:true},
+    {id:'r5',t:'Wir haben ungenau abgelesen.',ok:true},
+    {id:'x3',t:'Je mehr Rollen, desto schwerer werden die Massestücke.',ok:false},
+    {id:'r6',t:'Wir haben h oder s ungenau gemessen.',ok:true},
+    {id:'r7',t:'Auch das Seil und die losen Rollen müssen hochgehoben werden.',ok:true},
+    {id:'x4',t:'Das Seil ist zu lang.',ok:false}
+  ],
+  se:[
+    {id:'r1',t:'Es gibt Reibung in den Rädern vom Wagen.',ok:true},
+    {id:'x1',t:'Die schiefe Ebene spart Arbeit.',ok:false},
+    {id:'r2',t:'Wir haben nicht genau parallel zur Rampe gezogen.',ok:true},
+    {id:'r3',t:'Der Kraftmesser war nicht auf Null gestellt.',ok:true},
+    {id:'x2',t:'Der Wagen wird auf der Rampe leichter.',ok:false},
+    {id:'r4',t:'Wir haben nicht gleichmäßig gezogen. Der Wagen ist ruckelig gefahren.',ok:true},
+    {id:'r5',t:'Wir haben l oder h ungenau gemessen.',ok:true},
+    {id:'x3',t:'Der Wagen hat die falsche Farbe.',ok:false},
+    {id:'r6',t:'Wir haben ungenau abgelesen.',ok:true},
+    {id:'x4',t:'Je steiler die Rampe, desto kleiner die Gewichtskraft.',ok:false}
+  ]
+};
+const CLOZE={
+  fz:[
+    {pre:'Bei einem Flaschenzug zählt man die',opts:['tragenden Seile','Massestücke','Kraftmesser'],ans:'tragenden Seile',post:'n.'},
+    {pre:'Die Zugkraft ist',opts:['n-mal kleiner','n-mal größer','genauso groß'],ans:'n-mal kleiner',post:'als die Gewichtskraft der Last.'},
+    {pre:'Dafür ist der Zugweg',opts:['n-mal so lang','n-mal so kurz','genauso lang'],ans:'n-mal so lang',post:'wie die Hubhöhe.'},
+    {pre:'Die feste Rolle ändert nur die',opts:['Richtung','Größe','Masse'],ans:'Richtung',post:'der Kraft.'},
+    {pre:'Goldene Regel: Was man an Kraft spart, muss man an',opts:['Weg','Masse','Zeit'],ans:'Weg',post:'zusetzen.'},
+    {pre:'Wegen der',opts:['Reibung','Luft','Farbe'],ans:'Reibung',post:'misst man etwas mehr Kraft.'}
+  ],
+  se:[
+    {pre:'Mit einer schiefen Ebene braucht man',opts:['weniger','mehr','genauso viel'],ans:'weniger',post:'Kraft als beim senkrechten Heben.'},
+    {pre:`Es gilt: ${FG} : ${FZ} =`,opts:['l : h','h : l','l · h'],ans:'l : h',post:'.'},
+    {pre:'Je',opts:['flacher','steiler','kürzer'],ans:'flacher',post:'die schiefe Ebene, desto kleiner die Kraft.'},
+    {pre:'Dafür ist der Weg',opts:['länger','kürzer','gleich lang'],ans:'länger',post:'.'},
+    {pre:'Goldene Regel: Zugkraft · Länge =',opts:['Gewichtskraft · Höhe','Gewichtskraft · Länge','Zugkraft · Höhe'],ans:'Gewichtskraft · Höhe',post:'.'}
+  ]
+};
+const STARTERS={
+  fz:{t1:['In unserer Tabelle sieht man: …','Bei n = 4 war die Zugkraft …','Der Zugweg war …','Je mehr tragende Seile, desto …'],
+      t2:['Die Zugkraft war etwas größer, weil …','Ein Grund ist die Reibung: …','Die losen Rollen …','Man könnte genauer messen, wenn …']},
+  se:{t1:['In unserer Tabelle sieht man: …','Je höher die Rampe, desto …','Bei E1 war die Zugkraft …','Das Verhältnis l : h …'],
+      t2:['Wir brauchten mehr Kraft als berechnet, weil …','Ein Grund ist die Reibung: …','Man könnte genauer messen, wenn …','Es ist wichtig, dass …']}
+};
+const TEXTQ={
+  fz:{t1:'1. Beschreibe: Was zeigt deine Tabelle? Stimmt die Regel F<sub>Z</sub> = F<sub>G</sub> : n?',t2:'2. Erkläre: Warum ist F<sub>Z</sub> im Versuch meistens etwas größer als F<sub>G</sub> : n?'},
+  se:{t1:'1. Beschreibe: Was zeigt deine Tabelle? Stimmt die Regel F<sub>G</sub> : F<sub>Z</sub> = l : h?',t2:'2. Erkläre: Warum ist F<sub>Z</sub> im Versuch meistens etwas größer als berechnet?'}
+};
+
+/* ===================== Tests ===================== */
+const TESTS=[
+  {id:'T1',page:'f4',part:'fz',title:'Test 1: Der Flaschenzug',items:[
+    {id:'t1a',t:'num',est:45,q:'Wie viele tragende Seile hat dieser Flaschenzug?',fig:()=>pulleyFig({n:6,dir:'down',k:4}),pre:nEq,a:6,unit:'',
+      hint:'Zähle nur die Seile, die den unteren Rollenblock (gelb) halten. Das Zugseil nach unten zählt nicht.'},
+    {id:'t1b',t:'num',est:45,q:'Wie viele tragende Seile hat dieser Flaschenzug? Achtung: Hier ziehst du nach <b>oben</b>.',fig:()=>pulleyFig({n:3,dir:'up',k:3}),pre:nEq,a:3,unit:'',
+      hint:'Ziehst du nach oben direkt am unteren Rollenblock, zählt dein Seil mit. Zähle auch das Seil, das am unteren Block festgemacht ist.'},
+    {id:'t1c',t:'num',est:75,q:`Ein Flaschenzug hat n = 4 tragende Seile. Die Last hat ${FG} = 240 N. Wie groß ist die Zugkraft (ohne Reibung)?`,pre:`${FZ} =`,a:60,unit:'N',
+      hint:`${FZ} = ${FG} : n = 240 N : 4`},
+    {id:'t1d',t:'num',est:75,q:'Ein Flaschenzug hat n = 4 tragende Seile. Die Last soll h = 30 cm hoch gehoben werden. Wie lang ist der Zugweg?',pre:'s =',a:120,unit:'cm',
+      hint:'s = n · h = 4 · 30 cm'},
+    {id:'t1e',t:'num',est:90,q:`Mit einem Flaschenzug (n = 6) ziehst du mit ${FZ} = 50 N. Wie groß ist die Gewichtskraft der Last (ohne Reibung)?`,pre:`${FG} =`,a:300,unit:'N',
+      hint:`${FZ} = ${FG} : n. Also: ${FG} = n · ${FZ} = 6 · 50 N`},
+    {id:'t1f',t:'mc',est:45,q:'Welchen Vorteil hat eine <b>feste</b> Rolle?',opts:['Man kann in eine bequeme Richtung ziehen, z. B. nach unten.','Man braucht nur die halbe Kraft.','Der Zugweg wird kürzer.'],c:0,
+      why:['','Bei der festen Rolle trägt nur 1 Seil die Last: F<sub>Z</sub> = F<sub>G</sub>. Halbe Kraft gibt es erst mit der losen Rolle.','Bei der festen Rolle ist s = h. Der Weg wird nicht kürzer.']},
+    {id:'t1g',t:'mc',est:45,q:'Ein Flaschenzug braucht nur <b>ein Drittel</b> der Kraft. Wie lang ist dann der Zugweg?',opts:['3-mal so lang wie die Hubhöhe','ein Drittel der Hubhöhe','so lang wie die Hubhöhe'],c:0,
+      why:['','Goldene Regel: Weniger Kraft → <b>längerer</b> Weg, nicht kürzerer.','Goldene Regel: Was man an Kraft spart, muss man an Weg zusetzen.']},
+    {id:'t1h',t:'mc',est:45,q:`Im Versuch ist ${FZ} etwas <b>größer</b> als ${FG} : n. Warum?`,opts:['Wegen der Reibung in den Rollen.','Weil der Flaschenzug Arbeit spart.','Weil das Seil zu lang ist.'],c:0,
+      why:['','Ein Flaschenzug spart <b>keine</b> Arbeit (Goldene Regel).','Die Länge vom Seil ändert die Kraft nicht. Denk an die Rollen.']}
+  ]},
+  {id:'T2',page:'e4',part:'se',title:'Test 2: Die schiefe Ebene',items:[
+    {id:'t2a',t:'num',est:75,q:`Eine Kiste hat ${FG} = 500 N. Die Rampe ist h = 1 m hoch und l = 5 m lang. Wie groß ist die Zugkraft (ohne Reibung)?`,pre:`${FZ} =`,a:100,unit:'N',
+      hint:`${FZ} = ${FG} · h : l = 500 N · 1 m : 5 m`},
+    {id:'t2b',t:'num',est:75,q:`Ein Wagen hat ${FG} = 80 N. Die Rampe ist h = 30 cm hoch und l = 120 cm lang. Wie groß ist die Zugkraft (ohne Reibung)?`,pre:`${FZ} =`,a:20,unit:'N',
+      hint:`${FZ} = ${FG} · h : l. Die Rampe ist 4-mal so lang wie hoch.`},
+    {id:'t2c',t:'num',est:90,q:`Eine Last hat ${FG} = 600 N. Du ziehst mit ${FZ} = 150 N. Die Rampe ist h = 2 m hoch. Wie lang ist die Rampe?`,pre:'l =',a:8,unit:'m',
+      hint:`${FG} : ${FZ} = l : h. Also: l = h · ${FG} : ${FZ} = 2 m · 600 N : 150 N`},
+    {id:'t2d',t:'mc',est:50,q:'Alle Rampen sind <b>gleich hoch</b>. Wo braucht man am <b>wenigsten</b> Kraft?',fig:threeRamps,opts:['Rampe A','Rampe B','Rampe C'],c:2,
+      why:['Rampe A ist am steilsten. Steil → viel Kraft.','Rampe B ist nicht die längste. Die längste Rampe ist am flachsten.','']},
+    {id:'t2e',t:'mc',est:45,q:'Eine Rampe wird <b>doppelt so lang</b>. Die Höhe bleibt gleich. Die Zugkraft wird …',opts:['halb so groß.','doppelt so groß.','gleich groß.'],c:0,
+      why:['','Eine längere Rampe ist flacher. Flacher → <b>weniger</b> Kraft.',`${FZ} = ${FG} · h : l. Wird l größer, wird ${FZ} kleiner.`]},
+    {id:'t2f',t:'mc',est:45,q:'Welche Formel ist die <b>Goldene Regel</b> für die schiefe Ebene?',opts:[`${FZ} · l = ${FG} · h`,`${FZ} · h = ${FG} · l`,`${FZ} + l = ${FG} + h`],c:0,
+      why:['','Die kleine Kraft gehört zum langen Weg: Zugkraft · Länge = Gewichtskraft · Höhe.','Bei der Goldenen Regel multipliziert man Kraft und Weg.']},
+    {id:'t2g',t:'num',est:90,q:`Ein Wagen (${FG} = 30 N) wird eine Rampe mit l = 2 m hochgezogen. Die Zugkraft ist ${FZ} = 6 N. Wie hoch ist die Rampe?`,pre:'h =',a:0.4,unit:'m',
+      hint:`Goldene Regel: ${FZ} · l = ${FG} · h. Also: h = ${FZ} · l : ${FG} = 6 N · 2 m : 30 N`},
+    {id:'t2h',t:'mc',est:45,q:`Du misst auf der Rampe ${FZ} = 5,5 N. Mit der Formel rechnest du 5,0 N. Was ist der wichtigste Grund?`,opts:['Reibung (z. B. in den Rädern vom Wagen)','Die Formel ist falsch.','Die Rampe ist zu lang.'],c:0,
+      why:['','Die Formel gilt ohne Reibung. Im echten Versuch gibt es immer Reibung.','Eine lange Rampe macht die Kraft kleiner, nicht größer.']}
+  ]}
+];
+const TEST=id=>TESTS.find(t=>t.id===id);
+const ALL_TEST_ITEMS=[].concat(...TESTS.map(t=>t.items));
+/* ===================== Zustand ===================== */
+function partFresh(){return {zero:null,rows:{},calc:{},obs:'',reasons:{sel:[],done:false,wrong:0},texts:{t1:'',t2:''},cloze:{vals:[],done:false,wrong:0}};}
+function fresh(){return {app:APP_ID,created:new Date().toISOString(),name:'',klasse:'',partner:'',datum:new Date().toLocaleDateString('de-DE'),page:'p0',
+  q:{},fz:partFresh(),se:Object.assign(partFresh(),{FG:''}),tests:{},tans:{},qt:{},away:{n:0,sec:0,log:[]},teacher:{comment:'',grade:''}};}
+function normalize(s){const f=fresh();s=Object.assign(f,s||{});
+  ['fz','se'].forEach(k=>{s[k]=Object.assign(k==='se'?Object.assign(partFresh(),{FG:''}):partFresh(),s[k]||{});
+    const p=s[k];p.reasons=Object.assign({sel:[],done:false,wrong:0},p.reasons);p.texts=Object.assign({t1:'',t2:''},p.texts);p.cloze=Object.assign({vals:[],done:false,wrong:0},p.cloze);});
+  ['q','tests','tans','qt'].forEach(k=>{if(!s[k]||typeof s[k]!=='object')s[k]={};});
+  s.away=Object.assign({n:0,sec:0,log:[]},s.away||{});return s;}
+let state;
+try{state=JSON.parse(localStorage.getItem(KEY));}catch(e){}
+state=(state&&state.app===APP_ID)?normalize(state):fresh();
+function persistLocal(){try{localStorage.setItem(KEY,JSON.stringify(state));return true;}catch(e){return false;}}
+function save(){state.updated=new Date().toISOString();
+  if(!persistLocal()&&!Cloud.active())toast('⚠️ Der Speicher ist voll. Klicke jetzt auf „💾 Speichern“, damit nichts verloren geht!',7000);
+  updateHeader();Cloud.changed();}
+
+/* ===================== Navigation ===================== */
+const PAGES=[['p0','Start'],['f1','Theorie','fz'],['f2','Experiment','fz'],['f3','Auswertung','fz'],['f4','📝 Test 1','fz'],
+  ['e1','Theorie','se'],['e2','Experiment','se'],['e3','Auswertung','se'],['e4','📝 Test 2','se'],['pA','📤 Abgabe'],['pW','📖 Wörter']];
+const GROUPLBL={fz:'🏗️ Flaschenzug:',se:'📐 Schiefe Ebene:'};
+function renderNav(){const n=$('nav');n.innerHTML='';let g='';
+  PAGES.forEach(([id,l,grp])=>{
+    if((grp||'')!==g){g=grp||'';if(g)n.appendChild(el('span','navg',GROUPLBL[g]));else n.appendChild(el('span','navsep',''));}
+    const b=el('button','tab'+(state.page===id?' active':'')+(pageDone(id)?' done':''),l);b.onclick=()=>go(id);n.appendChild(b);});}
+function go(id){if(!$(id))id='p0';state.page=id;save();document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));renderNav();
+  if(id==='f3')renderAusw('fz');if(id==='e3')renderAusw('se');if(id==='f4')renderTest('T1');if(id==='e4')renderTest('T2');
+  if(id==='pA')renderFinal();if(id==='pW'&&window.DFU)DFU.render();window.scrollTo(0,0);}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+
+/* ===================== Uhr pro Aufgabe =====================
+   QREG[id] = {est (Sekunden), el, fin()}  ·  state.qt[id] = [Sekunden, 0 ok | 1 > 120 % | 2 > 150 %]          */
+const QREG={};
+function qreg(id,est,elx,fin,note){QREG[id]={est,el:elx,fin,note};elx.dataset.qt=id;
+  if(!elx.querySelector('.qclock')){const top=elx.querySelector('.qtop')||elx;top.appendChild(el('span','qclock'));}
+  if(!note&&!elx.querySelector('.timenote'))elx.appendChild(el('div','timenote'));
+  setTimeout(()=>QT.paint(id),0);}
+const QT=(()=>{
+  const acc={},noted={};let cur=null,t0=0,last=Date.now();
+  const running=()=>cur&&t0;
+  function sec(id){return (acc[id]||0)+(id===cur&&t0?(Date.now()-t0)/1000:0);}
+  function pause(){if(running()){acc[cur]=sec(cur);t0=0;}}
+  function finished(id){const r=QREG[id];return !r||(r.fin&&r.fin());}
+  function touch(id){last=Date.now();
+    if(!QREG[id]||finished(id)||state.qt[id])return;
+    if(document.visibilityState==='hidden')return;
+    if(cur!==id){pause();cur=id;}
+    if(!t0)t0=Date.now();
+    paint(id);}
+  function paint(id){
+    const r=QREG[id];if(!r||!r.el)return;
+    const p=r.el.querySelector('.qclock');if(!p)return;
+    const done=state.qt[id],s=done?done[0]:sec(id);
+    if(s<=0){p.style.display='none';return;}
+    const q=s/r.est;
+    p.style.display='';p.textContent=`⏱ ${mmss(s)} / ca. ${mmss(r.est)}`;
+    p.classList.toggle('warn',q>1.2);p.classList.toggle('over',q>1.5);p.classList.toggle('fin',!!done);
+    const n=r.note||r.el.querySelector('.timenote');if(!n)return;
+    if(done){n.classList.remove('show');return;}
+    if(q>1.5&&!noted[id+'b']){noted[id+'b']=1;n.innerHTML=r.test
+      ?'⏰ Du brauchst schon <b>sehr lange</b> für diese Frage. Entscheide dich und tippe auf „Antwort speichern“. <span class="en">(decide and save your answer)</span>'
+      :'⏰ Diese Aufgabe dauert schon <b>sehr lange</b>. Lies den Text oben noch einmal. Frag deinen Partner oder deine Lehrkraft. <span class="en">(re-read the text, ask for help)</span>';n.classList.add('show');}
+    else if(q>1.2&&!noted[id+'a']){noted[id+'a']=1;n.innerHTML=r.test
+      ?'⏰ Diese Frage dauert schon <b>länger als geplant</b>. <span class="en">(this is taking longer than planned)</span>'
+      :'⏰ Diese Aufgabe dauert schon <b>länger als geplant</b>. Brauchst du Hilfe? Lies noch einmal genau. <span class="en">(taking longer than planned – need help?)</span>';n.classList.add('show');}
+  }
+  function stop(id){
+    if(state.qt[id])return;
+    const s0=sec(id),s=s0>0?Math.max(1,Math.round(s0)):0;if(cur===id){t0=0;cur=null;}
+    delete acc[id];
+    if(s<=0)return;
+    const q=s/((QREG[id]&&QREG[id].est)||60);
+    state.qt[id]=[s,q>1.5?2:q>1.2?1:0];
+    paint(id);}
+  setInterval(()=>{if(!running())return;if(Date.now()-last>120000){pause();return;}paint(cur);},1000);
+  ['pointerdown','keydown'].forEach(ev=>window.addEventListener(ev,()=>{last=Date.now();if(cur&&!t0&&document.visibilityState!=='hidden'&&!finished(cur))t0=Date.now();},{passive:true,capture:true}));
+  ['pointerdown','focusin','input'].forEach(ev=>document.addEventListener(ev,e=>{const q=e.target&&e.target.closest&&e.target.closest('[data-qt]');if(q)touch(q.dataset.qt);},true));
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')pause();});
+  return {touch,stop,pause,sec,paint};
+})();
+
+/* ===================== Zahl-Tipp ===================== */
+function numTip(v,a){
+  if(!isFinite(v)||!isFinite(a)||a===0||v===0)return '';
+  const r=v/a,near=x=>Math.abs(r/x-1)<0.04;
+  if(near(100)||near(0.01))return `Dein Ergebnis ist <b>100-mal zu ${r>1?'groß':'klein'}</b>. Prüfe die Einheit: 1 m = 100 cm.`;
+  if(near(10)||near(0.1))return `Dein Ergebnis ist <b>10-mal zu ${r>1?'groß':'klein'}</b>. Prüfe das <b>Komma</b>.`;
+  if(near(2))return 'Dein Ergebnis ist <b>doppelt</b> so groß wie richtig.';
+  if(near(0.5))return 'Dein Ergebnis ist nur <b>halb</b> so groß wie richtig.';
+  if(Math.abs(r-1)<0.15)return 'Du bist <b>nah dran</b>. Rechne genauer.';
+  if(r>1)return 'Dein Ergebnis ist zu <b>groß</b>.';
+  return 'Dein Ergebnis ist zu <b>klein</b>.';
+}
+const numOk=(v,a,tol)=>Math.abs(v-a)<=Math.max(tol||0,Math.abs(a)*0.01,1e-9);
+
+/* ===================== Übungsaufgaben und Testfragen =====================
+   mode 'p' = Übung (sofort Rückmeldung + Tipp)  ·  mode 't' = Test (Antwort speichern, Ergebnis am Ende)     */
+function qState(id){return state.q[id]||(state.q[id]={done:false,wrong:0,chosen:[],val:'',revealed:false});}
+function itemDone(id){const s=state.q[id];return !!(s&&(s.done||s.revealed));}
+function rightText(def){return def.t==='mc'?plainT(def.opts[def.c]):(def.pre?plainT(def.pre)+' ':'')+fmt(def.a,3)+(def.unit?' '+def.unit:'');}
+function buildItem(parent,def,mode,label,onDone){
+  const box=el('div','q',`<div class="qtop"><b>${label||''}</b></div><div class="qhead">${def.q}</div>${def.fig?`<div class="figrow">${def.fig()}</div>`:''}<div class="qbody"></div><div class="fb"></div>`);
+  const body=box.querySelector('.qbody'),fb=box.querySelector('.fb');
+  parent.appendChild(box);
+  if(mode==='p')practice();else testMode();
+  qreg(def.id,def.est||60,box,()=>mode==='p'?itemDone(def.id):!!state.tans[def.id]);
+  if(mode==='t')QREG[def.id].test=true;
+  return box;
+
+  function practice(){
+    const st=qState(def.id);
+    const ok=()=>{fb.className='fb ok';fb.innerHTML='✅ Richtig! '+(def.sol||'');};
+    if(def.t==='mc'){
+      const oe=el('div','opts');body.appendChild(oe);
+      const btns=def.opts.map((t,i)=>{const b=el('button','opt',t);b.onclick=()=>pick(i);oe.appendChild(b);return b;});
+      function pick(i){if(st.done)return;st.chosen.push(i);
+        if(i===def.c){st.done=true;btns[i].classList.add('right');btns.forEach(b=>b.disabled=true);ok();QT.stop(def.id);onDone&&onDone();}
+        else{st.wrong++;btns[i].classList.add('wrong');btns[i].disabled=true;fb.className='fb no';fb.innerHTML=`❌ Leider falsch.<div class="tip">💡 ${def.why&&def.why[i]||def.hint||'Lies den Text oben noch einmal.'}</div>`;}
+        save();}
+      st.chosen.forEach(i=>{btns[i].classList.add(i===def.c?'right':'wrong');btns[i].disabled=true;});
+      if(st.done){btns.forEach(b=>b.disabled=true);ok();}
+    }else{
+      const row=el('div','row',`${def.pre?`<span>${def.pre}</span>`:''}<input class="num" inputmode="decimal"><b>${def.unit||''}</b><button class="btn chk">Prüfen</button><button class="btn sec rev hidden">Lösung zeigen</button>`);
+      body.appendChild(row);
+      const inp=row.querySelector('input'),chk=row.querySelector('.chk'),rev=row.querySelector('.rev');
+      inp.value=st.val||'';
+      inp.oninput=()=>{st.val=inp.value;save();};
+      const lock=()=>{inp.disabled=chk.disabled=true;rev.classList.add('hidden');};
+      chk.onclick=()=>{const v=num(inp.value);
+        if(isNaN(v)){fb.className='fb no';fb.textContent='Bitte schreibe eine Zahl.';return;}
+        if(numOk(v,def.a,def.tol)){st.done=true;lock();ok();QT.stop(def.id);onDone&&onDone();}
+        else{st.wrong++;fb.className='fb no';fb.innerHTML=`❌ Leider falsch (Versuch ${st.wrong}).<div class="tip">💡 ${[def.pre===nEq?'':numTip(v,def.a),def.hint].filter(Boolean).join(' ')}</div>`;if(st.wrong>=3)rev.classList.remove('hidden');}
+        save();};
+      inp.addEventListener('keydown',e=>{if(e.key==='Enter')chk.click();});
+      rev.onclick=()=>{st.revealed=true;lock();fb.className='fb no';fb.innerHTML='👀 Lösung: '+(def.sol||rightText(def));QT.stop(def.id);save();onDone&&onDone();};
+      if(st.done){lock();ok();}else if(st.revealed){lock();fb.className='fb no';fb.innerHTML='👀 Lösung: '+(def.sol||rightText(def));}
+      else if(st.wrong>=3)rev.classList.remove('hidden');
+    }
+  }
+  function testMode(){
+    const tid=TESTS.find(t=>t.items.includes(def)).id;
+    const done=()=>!!(state.tests[tid]&&state.tests[tid].end);
+    let sel=null;
+    const saveBtn=el('button','btn','💾 Antwort speichern');
+    if(def.t==='mc'){
+      const oe=el('div','opts');body.appendChild(oe);
+      const btns=def.opts.map((t,i)=>{const b=el('button','opt',t);b.onclick=()=>{if(state.tans[def.id])return;sel=i;btns.forEach((x,k)=>x.classList.toggle('sel',k===i));};oe.appendChild(b);return b;});
+      box._paint=()=>{const a=state.tans[def.id];if(!a)return;
+        btns.forEach((b,k)=>{b.disabled=true;b.classList.toggle('sel',k===a.r&&!done());
+          if(done()){b.classList.toggle('right',k===def.c);b.classList.toggle('wrong',k===a.r&&k!==def.c);}});};
+    }else{
+      const row=el('div','row',`${def.pre?`<span>${def.pre}</span>`:''}<input class="num" inputmode="decimal"><b>${def.unit||''}</b>`);body.appendChild(row);
+      const inp=row.querySelector('input');
+      inp.addEventListener('keydown',e=>{if(e.key==='Enter')saveBtn.click();});
+      box._paint=()=>{const a=state.tans[def.id];if(!a)return;inp.value=a.a;inp.disabled=true;
+        if(done())inp.className='num '+(a.ok?'okc':'bad');};
+      box._inp=inp;
+    }
+    const br=el('div','row');br.appendChild(saveBtn);body.appendChild(br);
+    saveBtn.onclick=()=>{
+      if(state.tans[def.id]||done())return;
+      let a;
+      if(def.t==='mc'){if(sel===null){fb.className='fb no';fb.textContent='Wähle zuerst eine Antwort.';return;}
+        a={ok:sel===def.c,a:plainT(def.opts[sel]),r:sel};}
+      else{const v=num(box._inp.value);if(isNaN(v)){fb.className='fb no';fb.textContent='Bitte schreibe eine Zahl.';return;}
+        a={ok:numOk(v,def.a,def.tol),a:box._inp.value.trim()+(def.unit?' '+def.unit:''),r:v};}
+      state.tans[def.id]=a;QT.stop(def.id);save();paintT();testAnswered(tid);
+    };
+    function paintT(){const a=state.tans[def.id];
+      if(!a){box.classList.remove('tsaved');return;}
+      saveBtn.classList.add('hidden');box.classList.add('tsaved');box._paint();
+      if(!done()){fb.className='fb saved';fb.innerHTML='💾 Gespeichert. Das Ergebnis siehst du am Ende. <span class="en">(saved – result at the end)</span>';}
+      else{fb.className='fb '+(a.ok?'ok':'no');fb.innerHTML=a.ok?'✅ Richtig!':`❌ Falsch. Richtig: <b>${esc(rightText(def))}</b>`;}
+    }
+    box._paintT=paintT;paintT();
+  }
+}
+/* ===================== Theorie-Seiten ===================== */
+function initTheory(){
+  $('figF1').innerHTML=pulleyFig({n:1,dir:'down',k:2,nums:true,label:'feste Rolle · 1 tragendes Seil'});
+  $('figF2').innerHTML=pulleyFig({n:2,dir:'up',k:2,nums:true,label:'lose Rolle · 2 tragende Seile'});
+  $('figF3').innerHTML=pulleyFig({n:4,dir:'down',k:4,nums:true,label:'Flaschenzug · 4 tragende Seile'});
+  $('figE1').innerHTML=rampFig({h:1,l:3,w:330,F:true,label:'schiefe Ebene: Länge l, Höhe h'});
+  EX_F1.forEach((d,i)=>buildItem($('exF1'),d,'p','Übung '+(i+1),updateHeader));
+  EX_E1.forEach((d,i)=>buildItem($('exE1'),d,'p','Übung '+(i+1),updateHeader));
+}
+
+/* ===================== Experiment Teil 1: Flaschenzug ===================== */
+const fzRow=id=>state.fz.rows[id]||(state.fz.rows[id]={n:'',nOk:false,nRev:false,nWrong:0,FG:'',FZ:'',h:'',s:''});
+const fzN=r=>{const x=fzRow(r.id);return r.n?(x.nOk||x.nRev?r.n:NaN):(x.nOk?num(x.n):NaN);};
+const fzMeasDone=x=>['FG','FZ','h','s'].every(k=>num(x[k])>0);
+const fzRowDone=r=>{const x=fzRow(r.id);return (x.nOk||x.nRev)&&!!x.photo&&fzMeasDone(x);};
+function initZero(boxId,obj){document.querySelectorAll('#'+boxId+' .opt').forEach(b=>{b.onclick=()=>{obj.zero=b.dataset.v;save();mark();};});
+  function mark(){document.querySelectorAll('#'+boxId+' .opt').forEach(b=>b.classList.toggle('sel',b.dataset.v===obj.zero));}mark();}
+function initFz(){
+  initZero('fzZero',state.fz);
+  const box=$('fzRows');box.innerHTML='';
+  FZ_ROWS.forEach(r=>box.appendChild(fzCard(r)));
+  const o=$('fzObs');o.value=state.fz.obs||'';o.oninput=()=>{state.fz.obs=o.value;save();};
+}
+function fzCard(r){
+  const x=fzRow(r.id);
+  const c=el('div','exp card');
+  c.innerHTML=`<div class="qtop"><h3 style="margin:0">${r.title}</h3></div>
+    ${r.n?`<div class="figrow">${pulleyFig({n:r.n,dir:r.dir,k:r.k})}</div>`:''}<p>${r.text}</p>
+    <div class="stepbox"><h4>① Zählen</h4><div class="row"><span>Tragende Seile: n =</span><input class="num nIn" inputmode="numeric" style="width:80px"><button class="btn nChk">${r.n?'Prüfen':'Speichern'}</button><button class="btn sec nRev hidden">Lösung zeigen</button></div><div class="fb nfb"></div></div>
+    <div class="stepbox s2"><h4>② Foto</h4><p style="font-size:15.5px;margin:2px 0">Mach ein Foto von deinem Aufbau. Man soll die Rollen und die Seile gut sehen.</p><div class="phslot"></div></div>
+    <div class="stepbox s3"><h4>③ Messen</h4>
+      <div class="mgrid">
+        <label>Gewichtskraft der Last (mit losen Rollen): <span>${FG} =</span><input class="num m" data-k="FG" inputmode="decimal"><b>N</b></label>
+        <label>Zugkraft beim Hochziehen: <span>${FZ} =</span><input class="num m" data-k="FZ" inputmode="decimal"><b>N</b></label>
+        <label>Hubhöhe der Last: <span>h =</span><input class="num m" data-k="h" inputmode="decimal"><b>cm</b></label>
+        <label>Zugweg am Seil: <span>s =</span><input class="num m" data-k="s" inputmode="decimal"><b>cm</b></label>
+      </div><div class="mwarn"></div></div>`;
+  const nIn=c.querySelector('.nIn'),nChk=c.querySelector('.nChk'),nRev=c.querySelector('.nRev'),nfb=c.querySelector('.nfb');
+  const s2=c.querySelector('.s2'),s3=c.querySelector('.s3'),mw=c.querySelector('.mwarn'),ins=[...c.querySelectorAll('input.m')];
+  nIn.value=x.n;ins.forEach(i=>{i.value=x[i.dataset.k]||'';i.oninput=()=>{x[i.dataset.k]=i.value;save();refresh();};});
+  nIn.oninput=()=>{x.n=nIn.value;save();};
+  nIn.addEventListener('keydown',e=>{if(e.key==='Enter')nChk.click();});
+  const hintN=()=>r.dir==='up'?'Zähle die Seile, die vom unteren Teil (lose Rolle mit Last) nach oben gehen. Du ziehst nach <b>oben</b> – dein Seil zählt mit.'
+    :r.n===1?'Bei der festen Rolle hängt die Last nur an <b>einem</b> Seil. Das Seil zum Kraftmesser geht nach unten – es zählt nicht.'
+    :'Zähle nur die Seile zwischen oben und dem unteren Rollenblock (gelb). Das Seil zum Kraftmesser geht nach <b>unten</b> – es zählt nicht.';
+  nChk.onclick=()=>{const v=num(nIn.value);
+    if(!(v>=1)||v!==Math.round(v)){nfb.className='fb nfb no';nfb.textContent='Bitte schreibe eine ganze Zahl (1, 2, 3, …).';return;}
+    if(!r.n){if(v>12){nfb.className='fb nfb no';nfb.textContent='So viele Seile? Zähle noch einmal.';return;}x.nOk=true;}
+    else if(v===r.n)x.nOk=true;
+    else{x.nWrong++;nfb.className='fb nfb no';nfb.innerHTML=`❌ Leider falsch (Versuch ${x.nWrong}).<div class="tip">💡 ${hintN()}</div>`;}
+    save();refresh();};
+  nRev.onclick=()=>{x.nRev=true;save();refresh();};
+  s2.querySelector('.phslot').appendChild(photoBlock(()=>x,()=>refresh()));
+  function refresh(){
+    const nd=x.nOk||x.nRev;
+    nIn.disabled=nChk.disabled=nd;nRev.classList.toggle('hidden',nd||x.nWrong<3||!r.n);
+    if(x.nOk)nfb.className='fb nfb ok',nfb.innerHTML=r.n?`✅ Richtig! n = ${r.n}.`:`✅ Gespeichert: n = ${fmt(num(x.n))}.`+' <button class="btn sec nEdit" style="padding:3px 10px;font-size:14px">ändern</button>';
+    else if(x.nRev)nfb.className='fb nfb no',nfb.innerHTML=`👀 Lösung: n = ${r.n}. ${hintN()}`;
+    else if(!r.n)nfb.innerHTML='';
+    const ed=c.querySelector('.nEdit');if(ed)ed.onclick=()=>{x.nOk=false;save();refresh();};
+    s2.classList.toggle('locked',!nd);s3.classList.toggle('locked',!(nd&&x.photo));
+    ins.forEach(i=>i.disabled=!(nd&&x.photo));
+    // Plausibilität
+    const n=fzN(r),G=num(x.FG),Z=num(x.FZ),h=num(x.h),s=num(x.s),w=[];
+    if(G>0&&Z>0&&n>=2&&Z>G)w.push(`${FZ} ist größer als ${FG}. Hast du ${FG} <b>mit</b> den losen Rollen gemessen? Ist der Kraftmesser auf Null?`);
+    if(G>0&&Z>0&&n===1&&Z<0.85*G)w.push(`Bei der festen Rolle ist ${FZ} ungefähr so groß wie ${FG} (oder etwas größer). Prüfe den Nullpunkt vom Kraftmesser.`);
+    if(G>0&&Z>0&&n>=2&&G/Z>1.3*n)w.push(`${FZ} ist sehr klein. Prüfe den Nullpunkt vom Kraftmesser und lies noch einmal ab.`);
+    if(h>0&&s>0&&n>=1&&Math.abs(s/h/n-1)>0.25)w.push(`Prüfe h und s: Der Zugweg s sollte ungefähr n · h = ${fmt(n*h)} cm sein. Miss noch einmal.`);
+    if(h>60||s>300)w.push('Ist die Einheit richtig? h und s in <b>cm</b>.');
+    mw.innerHTML=w.map(t=>`<div class="warn">⚠️ ${t}</div>`).join('');
+    c.classList.toggle('complete',fzRowDone(r));
+    updateHeader();
+  }
+  c._refresh=refresh;refresh();
+  qreg('fz'+r.id,360,c,()=>fzRowDone(r));
+  return c;
+}
+
+/* ===================== Experiment Teil 2: schiefe Ebene ===================== */
+const seRow=id=>state.se.rows[id]||(state.se.rows[id]={l:'',h:'',FZ:''});
+const seMeasDone=x=>['l','h','FZ'].every(k=>num(x[k])>0);
+const seRowDone=r=>{const x=seRow(r.id);return !!x.photo&&seMeasDone(x)&&num(x.h)<num(x.l);};
+const seFG=()=>num(state.se.FG);
+function initSe(){
+  initZero('seZero',state.se);
+  const fgI=$('seFG');fgI.value=state.se.FG||'';
+  const chkFG=()=>{const v=num(fgI.value),fb=$('seFGfb');
+    if(fgI.value.trim()===''){fb.textContent='';return;}
+    if(!(v>0)){fb.className='fb no';fb.textContent='Bitte schreibe eine Zahl größer als 0.';}
+    else if(v>50){fb.className='fb no';fb.textContent='Ist das richtig? Ein Wagen wiegt meistens weniger als 50 N. Prüfe die Anzeige.';}
+    else{fb.className='fb ok';fb.innerHTML='✅ Gespeichert.';}};
+  fgI.oninput=()=>{state.se.FG=fgI.value;save();chkFG();document.querySelectorAll('#seRows .exp').forEach(c=>c._refresh&&c._refresh());};chkFG();
+  const box=$('seRows');box.innerHTML='';
+  SE_ROWS.forEach((r,i)=>box.appendChild(seCard(r,i)));
+  const o=$('seObs');o.value=state.se.obs||'';o.oninput=()=>{state.se.obs=o.value;save();};
+}
+function seCard(r,i){
+  const x=seRow(r.id);
+  const c=el('div','exp card');
+  c.innerHTML=`<div class="qtop"><h3 style="margin:0">Messung ${r.id}</h3></div>
+    <div class="figrow">${rampFig({h:i+1,l:6,w:260,F:true,label:'Höhe '+r.h})}</div>
+    <p>Stelle die Rampe so hoch, dass h <b>${r.h}</b> ist. <span style="color:var(--muted);font-size:15.5px">(Bei einem kurzen Brett: kleinere Höhen. h muss kleiner als l sein.)</span></p>
+    <div class="stepbox"><h4>① Foto</h4><p style="font-size:15.5px;margin:2px 0">Mach ein Foto: Man soll die Rampe, den Wagen und den Kraftmesser sehen.</p><div class="phslot"></div></div>
+    <div class="stepbox s3"><h4>② Messen</h4>
+      <div class="mgrid">
+        <label>Länge der schiefen Ebene: <span>l =</span><input class="num m" data-k="l" inputmode="decimal"><b>cm</b></label>
+        <label>Höhe der schiefen Ebene: <span>h =</span><input class="num m" data-k="h" inputmode="decimal"><b>cm</b></label>
+        <label>Zugkraft auf der Rampe: <span>${FZ} =</span><input class="num m" data-k="FZ" inputmode="decimal"><b>N</b></label>
+      </div><div class="mwarn"></div></div>`;
+  const s3=c.querySelector('.s3'),mw=c.querySelector('.mwarn'),ins=[...c.querySelectorAll('input.m')];
+  ins.forEach(inp=>{inp.value=x[inp.dataset.k]||'';inp.oninput=()=>{x[inp.dataset.k]=inp.value;save();refresh();};});
+  c.querySelector('.phslot').appendChild(photoBlock(()=>x,()=>refresh()));
+  function refresh(){
+    s3.classList.toggle('locked',!x.photo);ins.forEach(inp=>inp.disabled=!x.photo);
+    const l=num(x.l),h=num(x.h),Z=num(x.FZ),G=seFG(),w=[];
+    if(!(G>0))w.push('Trage oben in der <b>Vorbereitung</b> die Gewichtskraft vom Wagen ein.');
+    if(l>0&&h>0&&h>=l)w.push('❌ h muss <b>kleiner</b> als l sein. l ist die schräge Länge, h die senkrechte Höhe.');
+    if(G>0&&Z>0&&Z>=G)w.push(`${FZ} ist so groß wie ${FG} oder größer. Ziehst du parallel zur Rampe? Ist der Kraftmesser auf Null?`);
+    if(G>0&&Z>0&&l>0&&h>0&&h<l&&Z<G){const a=G/Z,b=l/h;if(Math.abs(a/b-1)>0.35)w.push(`Prüfe deine Messung: ${FG} : ${FZ} = ${fmt(a,1)}, aber l : h = ${fmt(b,1)}. Die beiden Zahlen sollten ähnlich sein.`);}
+    SE_ROWS.forEach(o=>{if(o.id!==r.id&&h>0&&Math.abs(num(seRow(o.id).h)-h)<0.5)w.push(`Bei ${o.id} hast du die gleiche Höhe. Wähle eine <b>andere</b> Höhe.`);});
+    if(l>300)w.push('Ist die Einheit richtig? l und h in <b>cm</b>.');
+    mw.innerHTML=w.map(t=>`<div class="warn">⚠️ ${t}</div>`).join('');
+    c.classList.toggle('complete',seRowDone(r));
+    updateHeader();
+  }
+  c._refresh=refresh;refresh();
+  qreg('se'+r.id,240,c,()=>seRowDone(r));
+  return c;
+}
+/* ===================== Auswertung (Tabelle) ===================== */
+const AUSW={
+  fz:{rows:FZ_ROWS,ready:r=>fzRowDone(r),page:'f2',
+    vals:r=>{const x=fzRow(r.id);return {n:fzN(r),G:num(x.FG),Z:num(x.FZ),a:num(x.h),b:num(x.s)};},
+    head:['Aufbau','n',`${FG} in N`,`${FZ} in N`,'h in cm','s in cm'],
+    cells:(r,v)=>[r.id,isNaN(v.n)?'–':fmt(v.n),fmt(v.G),fmt(v.Z),fmt(v.a),fmt(v.b)],
+    k:`${FG} : ${FZ}`,w:'s : h',p1:`${FZ} · s`,p2:`${FG} · h`,cmp:'n',
+    hk:v=>`${FG} : ${FZ} = ${fmt(v.G)} N : ${fmt(v.Z)} N`,hw:v=>`s : h = ${fmt(v.b)} cm : ${fmt(v.a)} cm`,
+    hp1:v=>`${FZ} · s = ${fmt(v.Z)} N · ${fmt(v.b)} cm`,hp2:v=>`${FG} · h = ${fmt(v.G)} N · ${fmt(v.a)} cm`,
+    rule1:`${FZ} = ${FG} : n &nbsp;und&nbsp; s = n · h`,rule2:`${FZ} · s = ${FG} · h`},
+  se:{rows:SE_ROWS,ready:r=>seRowDone(r)&&seFG()>0,page:'e2',
+    vals:r=>{const x=seRow(r.id);return {G:seFG(),Z:num(x.FZ),a:num(x.h),b:num(x.l)};},
+    head:['Messung','l in cm','h in cm',`${FG} in N`,`${FZ} in N`],
+    cells:(r,v)=>[r.id,fmt(v.b),fmt(v.a),fmt(v.G),fmt(v.Z)],
+    k:`${FG} : ${FZ}`,w:'l : h',p1:`${FZ} · l`,p2:`${FG} · h`,cmp:null,
+    hk:v=>`${FG} : ${FZ} = ${fmt(v.G)} N : ${fmt(v.Z)} N`,hw:v=>`l : h = ${fmt(v.b)} cm : ${fmt(v.a)} cm`,
+    hp1:v=>`${FZ} · l = ${fmt(v.Z)} N · ${fmt(v.b)} cm`,hp2:v=>`${FG} · h = ${fmt(v.G)} N · ${fmt(v.a)} cm`,
+    rule1:`${FG} : ${FZ} = l : h &nbsp;·&nbsp; ${FZ} = ${FG} · h : l`,rule2:`${FZ} · l = ${FG} · h`}
+};
+const REASON_WHY={
+  fz:{x1:'Ein Flaschenzug spart Kraft, aber <b>keine</b> Arbeit (Goldene Regel).',x2:'Runde Rollen sind richtig so – das ist kein Fehler.',x3:'Die Massestücke werden nicht schwerer. Ihre Masse bleibt gleich.',x4:'Die Länge vom Seil ändert die Kraft nicht.'},
+  se:{x1:'Die schiefe Ebene spart Kraft, aber <b>keine</b> Arbeit (Goldene Regel).',x2:'Die Gewichtskraft vom Wagen bleibt gleich. Nur die Zugkraft ist kleiner.',x3:'Die Farbe hat keinen Einfluss auf die Kraft.',x4:'Die Gewichtskraft ändert sich nicht. Nur die Zugkraft wird größer, wenn die Rampe steiler ist.'}
+};
+const CLOZE_TIP={
+  fz:['n zählt die Seile, die die Last halten.','Mehr Seile tragen die Last → weniger Kraft.','Goldene Regel: weniger Kraft → längerer Weg.','Bei der festen Rolle ist F<sub>Z</sub> = F<sub>G</sub>. Aber du kannst nach unten ziehen.','Was wird länger, wenn du weniger Kraft brauchst?','Was bremst die Rollen?'],
+  se:['Die Rampe ist eine einfache Maschine.','Lange Rampe → kleine Kraft. Schau in deine Tabelle.','Eine lange, flache Rampe braucht wenig Kraft.','Goldene Regel: weniger Kraft → …','Kraft · Weg bleibt gleich: kleine Kraft · langer Weg = große Kraft · kurzer Weg.']
+};
+const calcSt=(part,id)=>state[part].calc[id]||(state[part].calc[id]={kv:'',wv:'',ok:false,wrong:0,rev:false,ws:'',wh:'',ok2:false,wrong2:0,rev2:false});
+const sigOf=v=>[v.n,v.G,v.Z,v.a,v.b].map(x=>isNaN(x)?'':String(x)).join('|');
+const kDone=(part,r)=>{const c=state[part].calc[r.id];return !!(c&&(c.ok||c.rev));};
+const wDone=(part,r)=>{const c=state[part].calc[r.id];return !!(c&&(c.ok2||c.rev2));};
+/* Wurde etwas neu gemessen? Dann muss die Zeile neu gerechnet werden. */
+function calcSync(part){const A=AUSW[part];A.rows.forEach(r=>{const c=state[part].calc[r.id];if(!c)return;const sg=A.ready(r)?sigOf(A.vals(r)):'';
+  if((c.ok||c.rev)&&c.sig!==sg){c.ok=c.rev=false;}if((c.ok2||c.rev2)&&c.sig2!==sg){c.ok2=c.rev2=false;}});}
+const okR=(v,x)=>Math.abs(v-x)<=Math.max(0.06,Math.abs(x)*0.02);
+const okP=(v,x)=>Math.abs(v-x)<=Math.max(0.6,Math.abs(x)*0.02);
+
+function renderAusw(part){
+  const A=AUSW[part],box=$(part+'Ausw'),P=state[part];calcSync(part);
+  const y=window.scrollY;box.innerHTML='';
+  const ready=A.rows.filter(A.ready);
+  // a) Messwerte
+  let t=`<table><tr>${A.head.map(h=>`<th>${h}</th>`).join('')}</tr>`;
+  A.rows.forEach(r=>{const v=A.vals(r);t+=A.ready(r)?`<tr>${A.cells(r,v).map((c,i)=>`<td>${i?c:'<b>'+c+'</b>'}</td>`).join('')}</tr>`:`<tr><td><b>${r.id}</b></td><td colspan="${A.head.length-1}" class="mid">noch nicht fertig gemessen → <a href="#" data-p="${A.page}">zum Experiment</a></td></tr>`;});
+  const ca=el('div','card',`<h3>a) Deine Messwerte</h3>${t}</table>${ready.length<A.rows.length?'<p class="w-note">Fertig sind die Zeilen mit allen Messwerten und Foto.</p>':''}`);
+  box.appendChild(ca);
+  // b) Verhältnisse
+  const cb=el('div','card',`<h3>b) Rechne: Verhältnisse</h3><p>Berechne für jede Zeile <b>${A.k}</b> und <b>${A.w}</b>. Runde auf <b>1 Stelle</b> nach dem Komma (z. B. 3,8). Nimm den <b>🧮 Rechner</b> oben.</p>`);
+  const tb=el('table','calc');tb.innerHTML=`<tr><th>${part==='fz'?'Aufbau':'Messung'}</th>${A.cmp?'<th>n</th>':''}<th>${A.k}</th><th>${A.w}</th><th></th></tr>`;cb.appendChild(tb);
+  A.rows.forEach(r=>tb.appendChild(calcRow(part,r,1)));
+  box.appendChild(cb);
+  // c) Was fällt auf?
+  const nk=A.rows.filter(r=>kDone(part,r)).length;
+  const cc=el('div','card',`<h3>c) Was fällt dir auf?</h3>`);
+  if(nk<3)cc.appendChild(el('div','warn','🔒 Berechne zuerst in b) mindestens <b>3 Zeilen</b>.'));
+  else{DISC[part].slice(0,2).forEach((d,i)=>buildItem(cc,d,'p','Frage '+(i+1),()=>renderAusw(part)));
+    if(itemDone(DISC[part][0].id)&&itemDone(DISC[part][1].id))cc.appendChild(el('div','rule','✅ Deine Messung bestätigt die Regel:<br>'+A.rule1+`<div class="sub">${part==='fz'?'n = Anzahl der tragenden Seile':'Je flacher die Rampe, desto kleiner die Kraft.'}</div>`));}
+  box.appendChild(cc);
+  // d) Goldene Regel
+  const cd=el('div','card',`<h3>d) Rechne: Die Goldene Regel</h3><p>Berechne für jede Zeile <b>${A.p1}</b> und <b>${A.p2}</b> (Einheit: N · cm). Runde auf <b>ganze Zahlen</b>.</p>`);
+  const td=el('table','calc');td.innerHTML=`<tr><th>${part==='fz'?'Aufbau':'Messung'}</th><th>${A.p1}</th><th>${A.p2}</th><th></th></tr>`;cd.appendChild(td);
+  A.rows.forEach(r=>td.appendChild(calcRow(part,r,2)));
+  const nw=A.rows.filter(r=>wDone(part,r)).length;
+  if(nw<3)cd.appendChild(el('div','warn','🔒 Berechne mindestens <b>3 Zeilen</b>. Dann kommt die Frage.'));
+  else{buildItem(cd,DISC[part][2],'p','Frage 3',()=>renderAusw(part));
+    if(itemDone(DISC[part][2].id))cd.appendChild(el('div','rule','✅ Goldene Regel der Mechanik:<br>'+A.rule2+'<div class="sub">Was man an Kraft spart, muss man an Weg zusetzen.</div>'));}
+  box.appendChild(cd);
+  // e) Diagramm
+  box.appendChild(el('div','card',`<h3>e) Diagramm</h3>${chartSvg(part)}`));
+  // f) Gründe
+  box.appendChild(reasonsCard(part));
+  // g) Texte
+  const cg=el('div','card','<h3>g) Erkläre mit eigenen Worten</h3>');
+  ['t1','t2'].forEach(k=>{
+    const wrap=el('div','tq2',`<div class="qtop"><b>${TEXTQ[part][k]}</b></div>`);
+    const sb=el('div');wrap.appendChild(sb);
+    const ta=el('textarea');ta.placeholder='Schreibe 2–3 Sätze …';ta.value=P.texts[k]||'';wrap.appendChild(ta);
+    ta.oninput=()=>{P.texts[k]=ta.value;save();if(textOk(P.texts[k]))QT.stop(part+'_'+k);};
+    STARTERS[part][k].forEach(s=>{const sp=el('span','starter',s);sp.onclick=()=>{ta.value=(ta.value.trim()?ta.value.trim()+' ':'')+s.replace(/\s*…\s*$/,' ');P.texts[k]=ta.value;save();ta.focus();};sb.appendChild(sp);});
+    cg.appendChild(wrap);qreg(part+'_'+k,240,wrap,()=>textOk(P.texts[k]));
+  });
+  cg.appendChild(el('p','w-note','Tipp: Klicke auf einen Satzanfang. Er wird in das Feld geschrieben.'));
+  box.appendChild(cg);
+  // h) Merksatz
+  box.appendChild(clozeCard(part));
+  box.querySelectorAll('[data-p]').forEach(a=>a.onclick=e=>{e.preventDefault();go(a.dataset.p);});
+  window.scrollTo(0,y);
+}
+const textOk=t=>(t||'').trim().length>=20;
+
+function calcRow(part,r,which){
+  const A=AUSW[part],tr=el('tr');
+  if(!A.ready(r)){tr.innerHTML=`<td><b>${r.id}</b></td><td colspan="${which===1?(A.cmp?4:3):3}" class="w-note">noch keine vollständige Messung</td>`;return tr;}
+  const v=A.vals(r),c=calcSt(part,r.id),f1=which===1?'kv':'ws',f2=which===1?'wv':'wh',okK=which===1?'ok':'ok2',wrK=which===1?'wrong':'wrong2',rvK=which===1?'rev':'rev2';
+  const x1=which===1?v.G/v.Z:v.Z*v.b,x2=which===1?v.b/v.a:v.G*v.a,ok=which===1?okR:okP,dg=which===1?1:0;
+  tr.innerHTML=`<td><b>${r.id}</b></td>${which===1&&A.cmp?`<td><b>${fmt(v.n)}</b></td>`:''}<td><input class="num i1" inputmode="decimal"></td><td><input class="num i2" inputmode="decimal"></td><td class="ctl"><button class="btn chk">Prüfen</button><button class="btn sec rev hidden">Lösung</button><span class="qclock"></span></td>`;
+  const i1=tr.querySelector('.i1'),i2=tr.querySelector('.i2'),chk=tr.querySelector('.chk'),rev=tr.querySelector('.rev');
+  const fbr=el('tr','fbrow');fbr.innerHTML=`<td colspan="${which===1&&A.cmp?5:4}"><div class="fb"></div><div class="timenote"></div></td>`;const fb=fbr.querySelector('.fb');
+  i1.value=c[f1]||'';i2.value=c[f2]||'';
+  i1.oninput=()=>{c[f1]=i1.value;save();};i2.oninput=()=>{c[f2]=i2.value;save();};
+  const done=()=>c[okK]||c[rvK];
+  function paint(){
+    if(c[rvK]){i1.value=fmt(x1,dg);i2.value=fmt(x2,dg);}
+    i1.disabled=i2.disabled=chk.disabled=done();rev.classList.toggle('hidden',done()||c[wrK]<3);
+    i1.classList.toggle('okc',done());i2.classList.toggle('okc',done());
+    if(c[okK]){fb.className='fb ok';fb.innerHTML='✅ Richtig!';}
+    else if(c[rvK]){fb.className='fb no';fb.innerHTML=`👀 Lösung: ${(which===1?A.hk:A.hp1)(v)} ≈ ${fmt(x1,dg)} · ${(which===1?A.hw:A.hp2)(v)} ≈ ${fmt(x2,dg)}`;}
+  }
+  chk.onclick=()=>{
+    const a=num(i1.value),b=num(i2.value);
+    if(isNaN(a)||isNaN(b)){fb.className='fb no';fb.textContent='Fülle beide Felder mit einer Zahl aus.';return;}
+    const g1=ok(a,x1),g2=ok(b,x2);i1.classList.toggle('bad',!g1);i2.classList.toggle('bad',!g2);
+    if(g1&&g2){c[okK]=true;c[which===1?'sig':'sig2']=sigOf(v);save();QT.stop(part+(which===1?'K':'W')+r.id);renderAusw(part);return;}
+    c[wrK]++;const tips=[];
+    if(!g1)tips.push(`${(which===1?A.hk:A.hp1)(v)} = ? ${numTip(a,x1)}`);
+    if(!g2)tips.push(`${(which===1?A.hw:A.hp2)(v)} = ? ${numTip(b,x2)}`);
+    fb.className='fb no';fb.innerHTML=`❌ ${g1||g2?'Ein Wert ist':'Beide Werte sind'} falsch (rot). Versuch ${c[wrK]}.<div class="tip">💡 ${tips.join('<br>')}${which===1?'<br>Teile die erste Zahl durch die zweite. Runde auf 1 Stelle.':'<br>Multipliziere die Zahlen. Runde auf ganze Zahlen.'}</div>`;
+    save();paint();};
+  rev.onclick=()=>{c[rvK]=true;c[which===1?'sig':'sig2']=sigOf(v);save();QT.stop(part+(which===1?'K':'W')+r.id);renderAusw(part);};
+  paint();
+  const frag=document.createDocumentFragment();frag.appendChild(tr);frag.appendChild(fbr);
+  const qid=part+(which===1?'K':'W')+r.id;
+  qreg(qid,120,tr,()=>done(),fbr.querySelector('.timenote'));
+  return frag;
+}
+
+function chartSvg(part){
+  const A=AUSW[part],rows=A.rows.filter(A.ready);
+  if(!rows.length)return '<p class="w-note">Das Diagramm erscheint, wenn du gemessen hast.</p>';
+  const V=rows.map(r=>{const v=A.vals(r);return {id:r.id,k:v.G/v.Z,w:v.b/v.a,n:v.n};});
+  const mx=Math.max(1,...V.map(v=>Math.max(v.k,v.w,isNaN(v.n)?0:v.n)))*1.15;
+  const W=640,H=250,x0=46,y0=14,w=W-60,h=190,yOf=v=>y0+h-v/mx*h,bw=w/V.length;
+  let s=`<svg viewBox="0 0 ${W} ${H+26}" style="max-width:660px">`;
+  const st=mx>8?2:1;for(let v=0;v<=mx;v+=st)s+=`<line x1="${x0}" y1="${yOf(v)}" x2="${x0+w}" y2="${yOf(v)}" stroke="#e2e8f0"/><text x="${x0-6}" y="${yOf(v)+4}" font-size="11" text-anchor="end" fill="#64748b">${v}</text>`;
+  V.forEach((v,i)=>{const bx=x0+i*bw+bw*.18,b=bw*.3;
+    s+=`<rect x="${bx}" y="${yOf(v.k)}" width="${b}" height="${y0+h-yOf(v.k)}" fill="#2563eb" rx="3"/><text x="${bx+b/2}" y="${yOf(v.k)-4}" font-size="11" text-anchor="middle">${fmt(v.k,1)}</text>`;
+    s+=`<rect x="${bx+b+4}" y="${yOf(v.w)}" width="${b}" height="${y0+h-yOf(v.w)}" fill="#f59e0b" rx="3"/><text x="${bx+b*1.5+4}" y="${yOf(v.w)-4}" font-size="11" text-anchor="middle">${fmt(v.w,1)}</text>`;
+    if(A.cmp&&!isNaN(v.n))s+=`<line x1="${bx-6}" y1="${yOf(v.n)}" x2="${bx+2*b+10}" y2="${yOf(v.n)}" stroke="#16a34a" stroke-width="3" stroke-dasharray="6 3"/><text x="${bx+2*b+12}" y="${yOf(v.n)+4}" font-size="11" fill="#16a34a" font-weight="700">n=${fmt(v.n)}</text>`;
+    s+=`<text x="${bx+b+2}" y="${y0+h+16}" font-size="13" text-anchor="middle" font-weight="700">${v.id}</text>`;});
+  s+=`<line x1="${x0}" y1="${y0+h}" x2="${x0+w}" y2="${y0+h}" stroke="#334155"/>`;
+  const lg=(x,c,t)=>`<rect x="${x}" y="${H+8}" width="14" height="14" fill="${c}" rx="2"/><text x="${x+19}" y="${H+20}" font-size="13">${t}</text>`;
+  s+=lg(x0,'#2563eb',part==='fz'?'F(G) : F(Z)':'F(G) : F(Z)')+lg(x0+150,'#f59e0b',part==='fz'?'s : h':'l : h')+(A.cmp?`<line x1="${x0+290}" y1="${H+15}" x2="${x0+316}" y2="${H+15}" stroke="#16a34a" stroke-width="3" stroke-dasharray="6 3"/><text x="${x0+322}" y="${H+20}" font-size="13">n (tragende Seile)</text>`:'');
+  return s+'</svg>'+`<p class="w-note">${part==='fz'?'Blau und orange sollten ungefähr so hoch sein wie die grüne Linie (n).':'Blau und orange sollten in jeder Messung ungefähr gleich hoch sein.'} Die Werte kommen direkt aus deinen Messungen.</p>`;
+}
+
+function reasonsCard(part){
+  const R=state[part].reasons,L=REASONS[part];
+  const c=el('div','card',`<div class="qtop"><h3 style="margin:0">f) Warum gibt es Abweichungen?</h3></div><p>Wähle <b>alle passenden</b> Gründe (mindestens 3). Achtung: Einige Gründe sind falsch!</p><div class="rlist"></div><button class="btn rchk">Prüfen</button><div class="fb"></div>`);
+  const box=c.querySelector('.rlist'),fb=c.querySelector('.fb'),btn=c.querySelector('.rchk');
+  L.forEach(r=>{const l=el('label','check',`<input type="checkbox" value="${r.id}"><span>${r.t}</span>`);const cb=l.querySelector('input');
+    cb.checked=R.sel.includes(r.id);cb.disabled=R.done;cb.onchange=()=>{R.sel=[...box.querySelectorAll('input:checked')].map(i=>i.value);box.querySelectorAll('.check').forEach(x=>x.classList.remove('bad'));save();};box.appendChild(l);});
+  function showDone(){fb.className='fb ok';fb.innerHTML='✅ Gut! Diese Gründe sind alle möglich.';btn.disabled=true;box.querySelectorAll('input').forEach(i=>i.disabled=true);
+    box.querySelectorAll('.check').forEach(x=>{if(x.querySelector('input').checked)x.classList.add('okc');});}
+  btn.onclick=()=>{
+    const bad=R.sel.filter(id=>!L.find(r=>r.id===id).ok);
+    if(bad.length){R.wrong++;fb.className='fb no';fb.innerHTML=`❌ ${bad.length===1?'Ein Grund ist':bad.length+' Gründe sind'} nicht richtig (rot). Nimm ${bad.length===1?'ihn':'sie'} weg.<div class="tip">💡 ${bad.map(id=>REASON_WHY[part][id]).join('<br>')}</div>`;
+      box.querySelectorAll('.check').forEach(x=>{if(bad.includes(x.querySelector('input').value))x.classList.add('bad');});}
+    else if(R.sel.length<3){fb.className='fb no';fb.innerHTML='Wähle mindestens 3 Gründe.<div class="tip">💡 Denk an den Kraftmesser, an das Ablesen und an die Reibung.</div>';}
+    else{R.done=true;showDone();QT.stop(part+'_rs');}
+    save();};
+  if(R.done)showDone();
+  qreg(part+'_rs',120,c,()=>R.done);
+  return c;
+}
+function clozeCard(part){
+  const C=state[part].cloze,L=CLOZE[part];
+  if(!C.vals||C.vals.length!==L.length)C.vals=L.map((x,i)=>(C.vals||[])[i]||'');
+  const c=el('div','card',`<div class="qtop"><h3 style="margin:0">h) Merksatz</h3></div><div class="cloze"></div><button class="btn cchk">Prüfen</button><div class="fb"></div>`);
+  const box=c.querySelector('.cloze'),fb=c.querySelector('.fb'),btn=c.querySelector('.cchk');
+  L.forEach((z,i)=>{const sp=el('span','',`${z.pre} `);const sel=el('select');sel.innerHTML='<option value="">…</option>'+z.opts.map(o=>`<option>${o}</option>`).join('');
+    sel.value=C.vals[i]||'';sel.disabled=C.done;sel.onchange=()=>{C.vals[i]=sel.value;sel.className='';save();};sp.appendChild(sel);sp.append(` ${z.post} `);box.appendChild(sp);});
+  const sels=()=>[...box.querySelectorAll('select')];
+  function showDone(){fb.className='fb ok';fb.textContent='✅ Richtig! Super.';btn.disabled=true;sels().forEach(s=>{s.disabled=true;s.className='okc';});}
+  btn.onclick=()=>{
+    if(C.vals.some(v=>!v)){fb.className='fb no';fb.textContent='Fülle alle Lücken aus.';return;}
+    const bad=[];sels().forEach((s,i)=>{const ok=C.vals[i]===L[i].ans;s.className=ok?'okc':'bad';if(!ok)bad.push(i);});
+    if(bad.length){C.wrong++;fb.className='fb no';fb.innerHTML=`❌ ${bad.length} Lücke(n) falsch (rot). Versuch es nochmal!<div class="tip">💡 ${bad.map(i=>`Lücke ${i+1}: ${CLOZE_TIP[part][i]}`).join('<br>')}</div>`;}
+    else{C.done=true;showDone();QT.stop(part+'_cz');}
+    save();};
+  if(C.done)showDone();
+  qreg(part+'_cz',120,c,()=>C.done);
+  return c;
+}
+/* ===================== Tests: Ergebnis erst am Ende ===================== */
+const tSt=t=>state.tests[t.id]||{};
+const testStarted=t=>!!tSt(t).start;
+const testDone=t=>!!tSt(t).end;
+const testScore=t=>t.items.filter(d=>state.tans[d.id]&&state.tans[d.id].ok).length;
+const TEST_STATUS={};
+function testAnswered(tid){
+  const t=TEST(tid);if(testDone(t)||!t.items.every(d=>state.tans[d.id]))return false;
+  const o=state.tests[tid];o.end=new Date().toISOString();
+  o.sec=t.items.reduce((s,d)=>s+(state.qt[d.id]?state.qt[d.id][0]:0),0);o.score=testScore(t);
+  save();renderTest(tid);
+  setTimeout(()=>{const r=document.querySelector('#test'+tid+' .tresult');if(r)r.scrollIntoView({behavior:'smooth',block:'start'});},120);
+  return true;
+}
+function renderTest(tid){
+  const t=TEST(tid),box=$('test'+tid);box.innerHTML='';
+  const part=t.part,pre=part==='fz'?['f1','f2','f3']:['e1','e2','e3'];
+  if(!testStarted(t)){
+    const miss=pre.filter(p=>!pageDone(p));
+    const c=el('div','card',`<h3>So geht der Test</h3><ul>
+      <li><b>${t.items.length} Fragen</b>, ca. ${Math.round(t.items.reduce((s,d)=>s+d.est,0)/60)} Minuten.</li>
+      <li>Nach jeder Frage tippst du auf <b>„💾 Antwort speichern“</b>. Danach kannst du die Antwort <b>nicht mehr ändern</b>.</li>
+      <li>Ob du richtig oder falsch liegst, siehst du erst <b>am Ende</b>. Dann bekommst du eine Übersicht mit Tipps.</li>
+      <li>Rechne im Kopf, auf Papier oder mit dem <b>🧮 Rechner</b> oben.</li>
+      <li>👀 <b>Bleib auf dieser Seite!</b> Jedes Verlassen wird gespeichert und deiner Lehrkraft gemeldet.</li></ul>
+      ${miss.length?`<div class="warn">Tipp: Mache zuerst ${miss.map(p=>`<a href="#" data-p="${p}">${PAGES.find(x=>x[0]===p)[1]}</a>`).join(', ')} fertig.</div>`:''}
+      <button class="btn green tstart">▶ Test starten</button>`);
+    c.querySelector('.tstart').onclick=()=>{state.tests[tid]={start:new Date().toISOString(),away:0,awaySec:0};save();renderTest(tid);window.scrollTo(0,0);};
+    c.querySelectorAll('[data-p]').forEach(a=>a.onclick=e=>{e.preventDefault();go(a.dataset.p);});
+    box.appendChild(c);return;
+  }
+  const o=state.tests[tid],stat=el('div','card tstat');box.appendChild(stat);
+  TEST_STATUS[tid]=()=>{const n=t.items.filter(d=>state.tans[d.id]).length;
+    stat.innerHTML=testDone(t)?'':`<b>Beantwortet: ${n} von ${t.items.length}</b> · Das Ergebnis kommt nach der letzten Antwort.`+(o.away?`<div class="awaynote">👀 Du hast die Seite während des Tests <b>${o.away}-mal</b> verlassen (${mmss(o.awaySec)} min). Das wird gemeldet.</div>`:'');
+    stat.classList.toggle('hidden',testDone(t));};
+  if(testDone(t)){
+    const sc=testScore(t),n=t.items.length;
+    box.appendChild(el('div','card tresult',`<h3>🎯 Ergebnis</h3><div class="tq-big">${sc} von ${n} richtig ${sc>=n-1?'🏆':sc>=Math.ceil(n*0.6)?'🎉':'💪'}</div>
+      <p>Zeit: <b>${mmss(o.sec)} min</b>${o.away?` · 👀 Seite verlassen: <b>${o.away}-mal</b> (${mmss(o.awaySec)} min)`:''}</p>${testOverview(t)}`));
+  }
+  t.items.forEach((d,i)=>buildItem(box,d,'t',`Frage ${i+1} / ${t.items.length}`));
+  TEST_STATUS[tid]();
+  box.querySelectorAll('.q').forEach(q=>q._paintT&&q._paintT());
+
+  box.addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>TEST_STATUS[tid]&&TEST_STATUS[tid](),0);});
+}
+function testOverview(t){
+  return `<div class="trev"><h4>📋 Deine Antworten <span class="en">(your answers)</span></h4>`+t.items.map((d,k)=>{
+    const a=state.tans[d.id]||{},ok=!!a.ok,qt=state.qt[d.id];
+    const tip=ok?'':(d.t==='mc'?((d.why&&d.why[a.r])||d.hint||''):[d.pre===nEq?'':numTip(a.r,d.a),d.hint].filter(Boolean).join(' '));
+    return `<div class="rv ${ok?'ok':'bad'}"><div class="rvh"><b>${ok?'✅':'❌'} Frage ${k+1}</b> <span>${esc(cut(plainT(d.q),110))}</span>
+      ${qt?`<span class="rvt ${qt[1]===2?'over':qt[1]===1?'warn':''}">⏱ ${mmss(qt[0])} / ca. ${mmss(d.est)}</span>`:''}</div>
+      <div>Deine Antwort: <b>${esc(a.a||'–')}</b>${ok?'':` &nbsp;·&nbsp; Richtig: <b>${esc(rightText(d))}</b>`}</div>
+      ${ok?'':`<div class="tip">💡 ${tip}</div>`}</div>`;}).join('')+'</div>';
+}
+
+/* ===================== Seite verlassen (anderer Tab / andere App) ===================== */
+let AWAY_IGNORE=false,AWAY_T0=0,AWAY_HID=false,AWAY_WHERE='';
+function awayWhere(){const t=TESTS.find(x=>testStarted(x)&&!testDone(x));return t?{key:t.id,test:t}:{key:state.page||''};}
+function awayStart(hidden){if(camActive())return;
+  if(AWAY_IGNORE)return;
+  if(hidden)AWAY_HID=true;
+  if(AWAY_T0)return;
+  AWAY_T0=Date.now();AWAY_WHERE=awayWhere().key;QT.pause();}
+function awayEnd(){
+  if(!AWAY_T0)return;
+  if(document.visibilityState==='hidden'||!document.hasFocus())return;
+  const sec=(Date.now()-AWAY_T0)/1000,hid=AWAY_HID;
+  AWAY_T0=0;AWAY_HID=false;
+  if(AWAY_IGNORE||camActive()){AWAY_IGNORE=false;return;}
+  if(sec<(hid?1:3))return;
+  const A=state.away;A.n++;A.sec=Math.round(A.sec+sec);
+  A.log.push([new Date().toISOString().slice(0,16),Math.round(sec),AWAY_WHERE]);if(A.log.length>30)A.log=A.log.slice(-30);
+  const t=TESTS.find(x=>x.id===AWAY_WHERE);
+  if(t&&state.tests[t.id]){const o=state.tests[t.id];o.away=(o.away||0)+1;o.awaySec=Math.round((o.awaySec||0)+sec);if(TEST_STATUS[t.id])TEST_STATUS[t.id]();}
+  save();
+  awayAlarm(sec,!!t);
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')awayStart(true);else setTimeout(awayEnd,300);});
+window.addEventListener('blur',()=>awayStart(false));
+window.addEventListener('focus',()=>setTimeout(awayEnd,300));
+
+
+/* ---------- Kamera / Dateiauswahl: zählt NICHT als „Seite verlassen“ ----------
+   Solange die Kamera (oder die Dateiauswahl) offen ist, wird das Verlassen nicht gezählt.
+   Ende: wenn das Foto zurückkommt („change“) oder abgebrochen wird („cancel“) – plus 3 s; spätestens nach 5 Minuten. */
+let CAM_UNTIL = 0;
+function camOpen(inp) {
+  CAM_UNTIL = Date.now() + 300000;
+  if (inp && !inp._camHook) { inp._camHook = 1; const end = () => { CAM_UNTIL = Date.now() + 3000; }; inp.addEventListener('change', end); inp.addEventListener('cancel', end); }
+}
+const camActive = () => Date.now() < CAM_UNTIL;
+(function () {
+  const orig = HTMLInputElement.prototype.click;
+  HTMLInputElement.prototype.click = function () { if (this.type === 'file') camOpen(this); return orig.apply(this, arguments); };
+  const hit = e => { const t = e.target; if (!t || !t.closest) return; const i = t.closest('input[type=file]') || (t.closest('label') && t.closest('label').querySelector('input[type=file]')); if (i) camOpen(i); };
+  document.addEventListener('pointerdown', hit, true); document.addEventListener('click', hit, true);
+})();
+
+/* ---------- Pop-up nach dem Zurückkommen: 👀 – wird gemeldet ---------- */
+function awayAlarm(sec, inTest) {
+  if (!document.getElementById('awayCss')) {
+    const st = document.createElement('style'); st.id = 'awayCss';
+    st.textContent = `#awayOv{position:fixed;inset:0;z-index:99999;background:rgba(60,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+#awayBox{background:#fff;border:6px solid #d62828;border-radius:22px;max-width:460px;width:100%;padding:22px 22px 18px;text-align:center;font-family:inherit;color:#222;animation:awayBlink .8s ease-in-out 6;box-shadow:0 0 0 0 rgba(214,40,40,.7)}
+#awayBox .eyes{font-size:64px;line-height:1;margin-bottom:8px;animation:awayEyes 1.2s ease-in-out infinite}
+#awayBox h2{margin:4px 0 8px;color:#b00020;font-size:1.45rem}
+#awayBox p{margin:6px 0;font-size:1.05rem}
+#awayBox .en{color:#777;font-size:.9rem}
+#awayBox button{margin-top:12px;background:#d62828;color:#fff;border:0;border-radius:12px;padding:12px 20px;font-size:1.05rem;font-weight:700;cursor:pointer}
+@keyframes awayBlink{0%,100%{border-color:#d62828;background:#fff;box-shadow:0 0 0 0 rgba(214,40,40,.7)}50%{border-color:#ff8a8a;background:#ffe3e3;box-shadow:0 0 0 14px rgba(214,40,40,0)}}
+@keyframes awayEyes{0%,100%{transform:translateX(-10px)}50%{transform:translateX(10px)}}
+@media (prefers-reduced-motion:reduce){#awayBox,#awayBox .eyes{animation:none}}`;
+    document.head.appendChild(st);
+  }
+  const old = document.getElementById('awayOv'); if (old) old.remove();
+  const s = Math.max(0, Math.round(sec || 0)), t = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  const ov = document.createElement('div'); ov.id = 'awayOv';
+  ov.innerHTML = `<div id="awayBox" role="alertdialog" aria-modal="true"><div class="eyes">👀👀</div>
+    <h2>Du hast die Seite verlassen!</h2>
+    <p>Du warst <b>${t} min</b> ${inTest ? '<b>während des Tests</b> ' : ''}in einem anderen Tab oder in einer anderen App.</p>
+    <p><b>Das wird deiner Lehrkraft gemeldet.</b></p>
+    <p class="en">You left this page${inTest ? ' during the test' : ''}. This will be reported to your teacher.</p>
+    <button type="button">OK – ich bleibe auf dieser Seite</button></div>`;
+  ov.querySelector('button').onclick = () => ov.remove();
+  document.body.appendChild(ov);
+  try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) { }
+}
+
+/* ===================== Fortschritt und Fehlversuche ===================== */
+function secItems(sec){
+  const s=state,qd=id=>itemDone(id),A=k=>AUSW[k];
+  const ausw=k=>{const P=s[k],a=A(k);return [...a.rows.map(r=>kDone(k,r)),...a.rows.map(r=>wDone(k,r)),...DISC[k].map(d=>qd(d.id)),!!P.reasons.done,textOk(P.texts.t1),textOk(P.texts.t2),!!P.cloze.done];};
+  switch(sec){
+    case 'f1':return EX_F1.map(d=>qd(d.id));
+    case 'f2':return [!!s.fz.zero,...[].concat(...FZ_ROWS.map(r=>{const x=fzRow(r.id);return [x.nOk||x.nRev,!!x.photo,fzMeasDone(x)];}))];
+    case 'f3':return ausw('fz');
+    case 'f4':return TEST('T1').items.map(d=>!!s.tans[d.id]);
+    case 'e1':return EX_E1.map(d=>qd(d.id));
+    case 'e2':return [seFG()>0,!!s.se.zero,...[].concat(...SE_ROWS.map(r=>{const x=seRow(r.id);return [!!x.photo,seMeasDone(x)&&num(x.h)<num(x.l)];}))];
+    case 'e3':return ausw('se');
+    case 'e4':return TEST('T2').items.map(d=>!!s.tans[d.id]);
+  }return [];
+}
+function secWrong(sec){
+  const s=state,qw=id=>(s.q[id]&&s.q[id].wrong)||0;
+  const ausw=k=>{const P=s[k];return Object.values(P.calc).reduce((a,c)=>a+(c.wrong||0)+(c.wrong2||0),0)+DISC[k].reduce((a,d)=>a+qw(d.id),0)+(P.reasons.wrong||0)+(P.cloze.wrong||0);};
+  const test=tid=>{const t=TEST(tid);return testDone(t)?t.items.length-testScore(t):0;};
+  switch(sec){
+    case 'f1':return EX_F1.reduce((a,d)=>a+qw(d.id),0);
+    case 'f2':return FZ_ROWS.reduce((a,r)=>a+(fzRow(r.id).nWrong||0),0);
+    case 'f3':return ausw('fz');case 'f4':return test('T1');
+    case 'e1':return EX_E1.reduce((a,d)=>a+qw(d.id),0);
+    case 'e2':return 0;case 'e3':return ausw('se');case 'e4':return test('T2');
+  }return 0;
+}
+const SECS=['f1','f2','f3','f4','e1','e2','e3','e4'];
+const SECNAME={f1:'Flaschenzug: Theorie',f2:'Flaschenzug: Experiment',f3:'Flaschenzug: Auswertung',f4:'Test 1 (Flaschenzug)',e1:'Schiefe Ebene: Theorie',e2:'Schiefe Ebene: Experiment',e3:'Schiefe Ebene: Auswertung',e4:'Test 2 (schiefe Ebene)'};
+function progress(){let d=0,t=0;SECS.forEach(k=>{const it=secItems(k);d+=it.filter(Boolean).length;t+=it.length;});return {done:d,total:t,pct:Math.round(d/t*100)};}
+const wrongTotal=()=>SECS.reduce((a,k)=>a+secWrong(k),0);
+function pageDone(id){
+  if(id==='p0')return !!state.name.trim();
+  if(id==='pW')return !!(window.DFU&&DFU.done());
+  if(id==='f4')return testDone(TEST('T1'));if(id==='e4')return testDone(TEST('T2'));
+  if(SECS.includes(id))return secItems(id).every(Boolean);
+  return false;
+}
+let hdrT=null;
+function updateHeader(){if(hdrT)return;hdrT=setTimeout(()=>{hdrT=null;const p=progress();$('hProg').textContent='✅ '+p.pct+' %';$('hWrong').textContent='❌ '+wrongTotal()+' Fehlversuche';renderNav();},30);}
+
+/* ===================== Abgabe ===================== */
+function renderFinal(){
+  const p=progress(),w=wrongTotal();
+  const miss=PAGES.filter(([id])=>!['pA','pW'].includes(id)&&!pageDone(id)).map(([id,l,g])=>`<li><a href="#" data-p="${id}">${g?GROUPLBL[g]+' ':''}${l}</a></li>`).join('');
+  const tl=t=>{const o=tSt(t);return testDone(t)?`<b>${testScore(t)} von ${t.items.length}</b> richtig · ⏱ ${mmss(o.sec)}${o.away?` · 👀 ${o.away}-mal verlassen`:''}`:testStarted(t)?'begonnen, noch nicht fertig':'noch nicht gemacht';};
+  $('finalBox').innerHTML=`<h3>${esc(state.name)||'⚠️ Kein Name!'} ${state.klasse?'('+esc(state.klasse)+')':''}${state.partner?' · 👥 '+esc(state.partner):''}</h3>
+    <p>Bearbeitet: <b>${p.pct} %</b> &nbsp;·&nbsp; Fehlversuche: <b>${w}</b>${state.away.n?` &nbsp;·&nbsp; 👀 Seite verlassen: <b>${state.away.n}-mal</b> (${mmss(state.away.sec)} min)`:''}</p>
+    <table><tr><th>Test</th><th>Ergebnis</th></tr>${TESTS.map(t=>`<tr><td>${t.title}</td><td>${tl(t)}</td></tr>`).join('')}</table>
+    ${miss?`<div class="warn">Noch nicht fertig:<ul class="missing">${miss}</ul>Du kannst trotzdem ein PDF erstellen.</div>`:'<div class="note">🎉 Alles fertig! Erstelle jetzt dein PDF.</div>'}
+    ${state.teacher&&state.teacher.comment?`<div class="note"><b>Kommentar von der Lehrkraft:</b> ${esc(state.teacher.comment)}</div>`:''}`;
+  $('finalBox').querySelectorAll('[data-p]').forEach(a=>a.onclick=e=>{e.preventDefault();go(a.dataset.p);});
+}
+
+/* ===================== PDF-Protokoll ===================== */
+const pt=s=>plainT(String(s==null?'':s).replace(/<sub>(.*?)<\/sub>/g,'_$1'));
+function buildPDF(){
+  const st=state,name=st.name||'(ohne Name)';
+  const pdf=new HB.FlowPDF(`Protokoll Flaschenzug und schiefe Ebene – ${name}, ${st.klasse||''} – erstellt ${HB.deDate(new Date().toISOString())}`);
+  pdf.h1('Versuchsprotokoll: Flaschenzug und schiefe Ebene');
+  pdf.table([{w:1,label:'Name'},{w:0.5,label:'Klasse'},{w:1,label:'Partner / Gruppe'},{w:0.6,label:'Datum'}],[[{t:name,bold:true},st.klasse||'',st.partner||'',st.datum||'']],{size:10});
+  const p=progress();
+  pdf.para(`Bearbeitet: ${p.pct} %  ·  Fehlversuche gesamt: ${wrongTotal()}  ·  Seite verlassen: ${st.away.n}-mal (${mmss(st.away.sec)} min)`,{size:9,color:[90,90,90]});
+  const okCol=[220,252,231],badCol=[254,226,226];
+  ['fz','se'].forEach((part,pi)=>{
+    const A=AUSW[part],P=st[part],T=TEST(pi?'T2':'T1'),EX=pi?EX_E1:EX_F1;
+    pdf.h2(pi?'Teil 2  Die schiefe Ebene':'Teil 1  Der Flaschenzug');
+    pdf.para(`Theorie-Übungen: ${EX.filter(d=>itemDone(d.id)).length} von ${EX.length} gelöst (davon ${EX.filter(d=>st.q[d.id]&&st.q[d.id].revealed).length} mit Lösung gezeigt) · Fehlversuche: ${secWrong(pi?'e1':'f1')}`,{size:9.5});
+    if(pi)pdf.para(`Gewichtskraft vom Wagen: F_G = ${has(P.FG)?fmt(num(P.FG))+' N':'–'}  ·  Kraftmesser auf Null: ${P.zero==='ja'?'ja':P.zero==='nein'?'nein, eingestellt':'–'}`,{size:9.5});
+    else pdf.para(`Kraftmesser auf Null: ${P.zero==='ja'?'ja':P.zero==='nein'?'nein, eingestellt':'–'}`,{size:9.5});
+    const rows=A.rows.map(r=>{const v=A.vals(r),rd=A.ready(r),c=P.calc[r.id]||{};
+      const st1=(c.ok?'ok':c.rev?'Lsg.':'–'),st2=(c.ok2?'ok':c.rev2?'Lsg.':'–');
+      const f=(x,d)=>rd&&isFinite(x)?fmt(x,d):'–';
+      const base=part==='fz'?[r.id+(r.n?'':' (eigener)'),isNaN(v.n)?'–':fmt(v.n),f(v.G),f(v.Z),f(v.a),f(v.b)]:[r.id,f(v.b),f(v.a),f(v.G),f(v.Z)];
+      return base.concat([{t:f(v.G/v.Z,1)+' ('+st1+')',fill:c.ok?okCol:null},{t:f(v.b/v.a,1),fill:c.ok?okCol:null},{t:f(v.Z*v.b,0)+' ('+st2+')',fill:c.ok2?okCol:null},{t:f(v.G*v.a,0),fill:c.ok2?okCol:null}]);});
+    const cols=(part==='fz'?[{w:.75,label:'Aufbau'},{w:.35,label:'n',align:'center'},{w:.55,label:'F_G in N'},{w:.55,label:'F_Z in N'},{w:.5,label:'h in cm'},{w:.5,label:'s in cm'}]
+      :[{w:.6,label:'Messung'},{w:.5,label:'l in cm'},{w:.5,label:'h in cm'},{w:.55,label:'F_G in N'},{w:.55,label:'F_Z in N'}])
+      .concat([{w:.8,label:'F_G : F_Z'},{w:.55,label:part==='fz'?'s : h':'l : h'},{w:.85,label:(part==='fz'?'F_Z · s':'F_Z · l')+' (N·cm)'},{w:.7,label:'F_G · h (N·cm)'}]);
+    pdf.para('Messtabelle (ok = Schüler:in hat richtig gerechnet, Lsg. = Lösung angezeigt):',{size:9,bold:true,after:2});
+    pdf.table(cols,rows,{size:8});
+    DISC[part].forEach(d=>{const s=st.q[d.id]||{};pdf.para(`${pt(d.q)}  ->  ${s.done?pt(d.opts[d.c]):'(nicht beantwortet)'}  (Fehlversuche: ${s.wrong||0})`,{size:9});});
+    pdf.ensure(48);pdf.para('Beobachtungen:',{size:9,bold:true,after:1});pdf.box(P.obs,{size:9});
+    const sel=P.reasons.sel||[];
+    pdf.para('Gründe für Abweichungen (ausgewählt):',{bold:true,size:9.5,after:2});
+    if(!sel.length)pdf.para('(keine ausgewählt)',{size:9.5,indent:10});
+    REASONS[part].filter(r=>sel.includes(r.id)).forEach(r=>pdf.para('• '+r.t,{size:9.5,indent:10,after:1}));
+    pdf.para(`(${P.reasons.done?'geprüft':'nicht geprüft'}, Fehlversuche: ${P.reasons.wrong||0})`,{size:8.5,color:[90,90,90]});
+    ['t1','t2'].forEach(k=>{pdf.ensure(48);pdf.para(pt(TEXTQ[part][k]),{bold:true,size:9.5,after:2});pdf.box(P.texts[k]);});
+    pdf.para('Merksatz: '+CLOZE[part].map((c,i)=>`${pt(c.pre)} [${(P.cloze.vals||[])[i]||'___'}] ${c.post}`).join(' '),{size:10});
+    pdf.para(`(${P.cloze.done?'richtig':'noch nicht richtig gelöst'}, Fehlversuche: ${P.cloze.wrong||0})`,{size:8.5,color:[90,90,90]});
+    // Test
+    const o=tSt(T);
+    pdf.ensure(80);pdf.para(`${T.title}: `+(testDone(T)?`${testScore(T)} von ${T.items.length} richtig · Zeit ${mmss(o.sec)} min · Seite verlassen im Test: ${o.away||0}-mal`:testStarted(T)?'begonnen, nicht fertig':'nicht gemacht'),{bold:true,size:10});
+    if(testStarted(T))pdf.table([{w:.3,label:'Nr.',align:'center'},{w:3,label:'Frage'},{w:1.1,label:'Antwort'},{w:1.1,label:'Richtig'},{w:.55,label:'Zeit',align:'center'}],
+      T.items.map((d,i)=>{const a=st.tans[d.id],qt=st.qt[d.id];return [String(i+1),cut(pt(d.q),120),{t:a?a.a:'–',fill:testDone(T)&&a?(a.ok?okCol:badCol):null},testDone(T)?pt(rightText(d)):'(erst am Ende)',qt?mmss(qt[0]):'–'];}),{size:8});
+  });
+  // Fotos
+  const ph=photoList();
+  pdf.h2(`Fotos der Versuche (${ph.filter(x=>x.ph).length} von ${ph.length})`);
+  const cols=4,gapX=8,cwid=(pdf.cw-gapX*(cols-1))/cols,maxH=110;
+  for(let i=0;i<ph.length;i+=cols){
+    const it=ph.slice(i,i+cols),rh=Math.max(...it.map(x=>(x.ph&&x.ph.src)?Math.min(maxH,cwid*x.ph.h/x.ph.w):36))+24;
+    pdf.ensure(rh);
+    it.forEach((x,k)=>{const X=pdf.m+k*(cwid+gapX);
+      if(x.ph&&x.ph.src){let w=cwid,h=cwid*x.ph.h/x.ph.w;if(h>maxH){h=maxH;w=maxH*x.ph.w/x.ph.h;}
+        pdf.drawImage(pdf.addImage(x.ph.src,x.ph.w,x.ph.h),X,pdf.y,w,h);pdf.rect(X,pdf.y,w,h,{stroke:[190,198,212]});
+        pdf.text(X,pdf.y+h+10,x.key,{size:8,bold:true});pdf.text(X+22,pdf.y+h+10,HB.deDate(x.ph.t),{size:7.5,color:[110,110,110]});}
+      else{pdf.rect(X,pdf.y,cwid,36,{fill:[254,226,226],stroke:[220,150,150]});pdf.text(X+cwid/2,pdf.y+22,x.key+': kein Foto',{size:9,align:'center',color:[153,27,27],bold:true});}});
+    pdf.y+=rh+4;
+  }
+  // Zeit, Verlassen, Fehlversuche
+  pdf.ensure(160);pdf.h2('Zeit, Seite verlassen, Fehlversuche');
+  const q=st.qt,ks=Object.keys(q),tot=ks.reduce((a,k)=>a+q[k][0],0);
+  pdf.para(`Gemessene Arbeitszeit (Aufgaben): ${mmss(tot)} min · Aufgaben mit über 150 % der geplanten Zeit: ${ks.filter(k=>q[k][1]===2).length} von ${ks.length}`,{size:9.5});
+  if(st.away.log.length)pdf.table([{w:1.2,label:'Zeitpunkt'},{w:.8,label:'Dauer',align:'center'},{w:1.6,label:'Wo?'}],st.away.log.map(l=>[HB.deDate(l[0]+':00Z'),mmss(l[1])+' min',(TEST(l[2])?TEST(l[2]).title:(PAGES.find(x=>x[0]===l[2])||[0,l[2]])[1]+(PAGES.find(x=>x[0]===l[2])&&PAGES.find(x=>x[0]===l[2])[2]?' ('+(PAGES.find(x=>x[0]===l[2])[2]==='fz'?'Flaschenzug':'schiefe Ebene')+')':''))]),{size:8.5});
+  else pdf.para('Die Seite wurde nicht verlassen.',{size:9.5});
+  pdf.table([{w:3,label:'Bereich'},{w:1,label:'Fehlversuche',align:'center'}],SECS.map(k=>[SECNAME[k],String(secWrong(k))]).concat([[{t:'Gesamt',bold:true},{t:String(wrongTotal()),bold:true}]]),{size:9});
+  return pdf.finish();
+}
+function photoList(){return FZ_ROWS.map(r=>({key:r.id,ph:fzRow(r.id).photo||null})).concat(SE_ROWS.map(r=>({key:r.id,ph:seRow(r.id).photo||null})));}
+$('mkPdf').onclick=()=>{
+  if(!state.name.trim()){toast('Bitte trage zuerst auf der Startseite deinen Namen ein.');go('p0');return;}
+  try{HB.download(buildPDF(),`Protokoll-Einfache-Maschinen_${HB.safeName(state.name)}.pdf`);toast('📄 PDF erstellt! Es ist in „Downloads“.');}
+  catch(e){console.error(e);toast('Fehler beim PDF: '+e.message,6000);}
+};
+let resetArm=false;
+$('resetBtn').onclick=()=>{if(!resetArm){resetArm=true;$('resetBtn').textContent='⚠️ Wirklich alles löschen? Nochmal klicken!';setTimeout(()=>{resetArm=false;$('resetBtn').textContent='🔄 Alles löschen und neu beginnen';},4000);return;}
+  try{localStorage.removeItem(KEY);}catch(e){}location.reload();};
+
+/* ===================== Speichern / Laden (Datei) ===================== */
+async function saveEnc(){
+  if(!state.name.trim()){toast('Bitte trage zuerst auf der Startseite deinen Namen ein.');go('p0');return;}
+  try{await HB.saveFile(APP_ID,state,`Einfache-Maschinen_${HB.safeName(state.name)}_${HB.today()}.masch`);toast('💾 Gespeichert! Die Datei ist in „Downloads“.');}
+  catch(e){toast('Fehler: '+e.message,6000);}
+}
+async function loadEnc(){
+  const fs=await HB.pickFiles(false);if(!fs.length)return;
+  try{const r=await HB.decrypt(fs[0].text);
+    if(r.app!==APP_ID){toast('Das ist keine Datei von dieser Seite.',6000);return;}
+    localStorage.setItem(KEY,JSON.stringify(r.data));location.reload();
+  }catch(e){toast('❌ '+e.message,6000);}
+}
+$('saveBtn2').onclick=saveEnc;$('hLoad').onclick=loadEnc;
+[['inName','name'],['inKlasse','klasse'],['inPartner','partner'],['inDatum','datum']].forEach(([i,k])=>{$(i).value=state[k]||'';$(i).oninput=e=>{state[k]=e.target.value;save();};});
+
+/* ===================== 🧮 Rechner (damit niemand die App wechseln muss) ===================== */
+(function(){
+  let box=null,expr='';
+  const show=()=>{const d=box.querySelector('.cd');d.textContent=(expr||'0').replace(/\*/g,'·').replace(/\//g,':').replace(/\./g,',');};
+  function calc(){
+    if(!/^[0-9.+\-*/ ]+$/.test(expr))return;
+    try{let v=Function('"use strict";return ('+expr+')')();if(!isFinite(v)){expr='';box.querySelector('.cd').textContent='Fehler';return;}
+      v=Math.round(v*1e6)/1e6;expr=String(v);show();}catch(e){box.querySelector('.cd').textContent='Fehler';expr='';}
+  }
+  function press(k){
+    if(k==='C')expr='';else if(k==='⌫')expr=expr.slice(0,-1);else if(k==='=')return calc();
+    else{const op={'·':'*',':':'/','+':'+','−':'-'}[k];
+      if(op){if(/[+\-*/]$/.test(expr))expr=expr.slice(0,-1);if(expr||op==='-')expr+=op;}
+      else if(k===','){const lastNum=expr.split(/[+\-*/]/).pop();if(!lastNum.includes('.'))expr+=(lastNum?'':'0')+'.';}
+      else expr+=k;}
+    show();
+  }
+  function open(){
+    if(box){box.classList.toggle('hidden');return;}
+    box=el('div','calcbox',`<div class="ch"><b>🧮 Rechner</b><button class="cx" title="schließen">✖</button></div><div class="cd">0</div><div class="ck">${['C','⌫',':','·','7','8','9','−','4','5','6','+','1','2','3','=','0',','].map(k=>`<button data-k="${k}" class="${'=+−·:'.includes(k)?'op':''}${k==='='?' eq':''}${k==='0'?' zero':''}">${k}</button>`).join('')}</div>`);
+    document.body.appendChild(box);
+    box.querySelector('.cx').onclick=()=>box.classList.add('hidden');
+    box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>press(b.dataset.k));
+  }
+  $('hCalc').onclick=open;
+})();
+
+/* ===================== ☁️ Online speichern: Anbindung ===================== */
+function serverState(){return JSON.parse(JSON.stringify(state,(k,v)=>(k==='src'||k==='page'||k==='updated'||k==='missing')?undefined:v));}
+let reloadSoon=false;
+function cloudSummary(){
+  const T={};
+  SECS.forEach(k=>{const it=secItems(k),d=it.filter(Boolean).length;
+    const isT=k==='f4'||k==='e4',t=isT?TEST(k==='f4'?'T1':'T2'):null;
+    if(isT)T[k]=[testDone(t)?testScore(t):0,it.length,secWrong(k),d,it.length,k==='f4'?'📝 Test 1':'📝 Test 2',t.title+' (Punkte / beantwortet)'];
+    else T[k]=[d,it.length,secWrong(k),d,it.length,{f1:'FZ Theorie',f2:'FZ Exp.',f3:'FZ Ausw.',e1:'SE Theorie',e2:'SE Exp.',e3:'SE Ausw.'}[k],SECNAME[k]];});
+  const p=progress(),ids=Object.keys(T);
+  const tx=t=>{const o=tSt(t);return testDone(t)?testScore(t)+' / '+t.items.length+(o.sec?' · ⏱'+mmss(o.sec):'')+(o.away?' · 👀'+o.away:''):(testStarted(t)?'begonnen'+(o.away?' · 👀'+o.away:''):'–');};
+  const q=state.qt,ks=Object.keys(q),tot=ks.reduce((s,i)=>s+q[i][0],0);
+  return {stars:p.done,max:p.total,err:wrongTotal(),done:ids.filter(i=>T[i][3]>=T[i][4]).length,n:ids.length,tasks:T,
+    labels:{sterne:'✅ Schritte',max:'von',fehler:'❌ Fehlversuche',erledigt:'Teile fertig'},
+    fotos:photoList().map(x=>x.key),
+    extra:{test1:['📝 Test 1',tx(TEST('T1'))],test2:['📝 Test 2',tx(TEST('T2'))],
+      away:['🚪 Seite verlassen',state.away.n?state.away.n+'× · '+mmss(state.away.sec):'–'],
+      slow:['⏰ zu langsam',ks.length?ks.filter(i=>q[i][1]===2).length+' von '+ks.length+' · Σ '+mmss(tot):'–'],
+      fzText:['Texte Flaschenzug',['t1','t2'].map(k=>(state.fz.texts[k]||'').trim()).filter(Boolean).join(' | ')],
+      seText:['Texte schiefe Ebene',['t1','t2'].map(k=>(state.se.texts[k]||'').trim()).filter(Boolean).join(' | ')],
+      obs:['Beobachtungen',[['FZ',state.fz.obs],['SE',state.se.obs]].filter(x=>(x[1]||'').trim()).map(x=>x[0]+': '+x[1].trim()).join(' | ')],
+      dfu:['DFU-Wörter',window.DFU?DFU.summary():'']}};
+}
+function showCloudUi(){
+  const on=Cloud.active(),cfg=Cloud.configured();
+  $('cloudInfo').classList.toggle('hidden',!cfg);$('fileInfo').classList.toggle('hidden',cfg);
+  $('hLoad').classList.toggle('hidden',cfg);$('hOut').classList.toggle('hidden',!on);
+  document.querySelectorAll('.fileOnly').forEach(e=>e.classList.toggle('hidden',cfg));
+  document.querySelectorAll('.cloudOnly').forEach(e=>e.classList.toggle('hidden',!cfg));
+  $('resetBtn').parentElement.classList.toggle('hidden',cfg);
+  $('inName').readOnly=$('inKlasse').readOnly=on;
+  $('partnerRow').classList.toggle('hidden',on);Cloud.renderGroup(on?$('grpBox'):null);if(!on)$('grpBox').innerHTML='';
+}
+$('hSave').onclick=async()=>{
+  if(!Cloud.active()){saveEnc();return;}
+  toast('⏳ Speichert …',1500);
+  toast((await Cloud.now())?'☁️ Alles ist online gespeichert.':'⚠️ Noch nicht alles gespeichert (kein Internet?). Es wird später automatisch gespeichert.',4500);};
+let outArm=false;
+$('hOut').onclick=async()=>{
+  const ok=await Cloud.logout(outArm);
+  if(!ok){outArm=true;toast('⚠️ Noch nicht alles gespeichert (kein Internet?). Warte kurz – oder klicke noch einmal auf „Abmelden“. Dann geht Ungespeichertes verloren.',7000);setTimeout(()=>outArm=false,8000);}
+};
+
+/* ===================== Start ===================== */
+initTheory();initFz();initSe();updateHeader();go(state.page||'p0');
+Cloud.init({
+  app:APP_ID,titel:TITEL,
+  getState:serverState,
+  hasProgress:()=>progress().done>0||!!state.name.trim(),
+  setState:st=>{
+    const old={};photoList().forEach(p=>{if(p.ph&&p.ph.fid&&p.ph.src)old[p.ph.fid]=p.ph.src;});
+    state=st?normalize(Object.assign({},st,{page:state.page})):fresh();
+    photoList().forEach(p=>{if(p.ph&&p.ph.fid&&old[p.ph.fid])p.ph.src=old[p.ph.fid];});
+    persistLocal();
+    if(!reloadSoon){reloadSoon=true;setTimeout(()=>location.reload(),50);}
+  },
+  getSummary:cloudSummary,
+  photos:()=>photoList(),
+  onPhotos:()=>{persistLocal();document.querySelectorAll('.phbox').forEach(b=>b._draw&&b._draw());},
+  onGroup:()=>{state.partner=Cloud.partnerNamen().join(', ');$('inPartner').value=state.partner;persistLocal();},
+  onLogin:info=>{if(info.voll)state.name=info.voll;if(info.klasse)state.klasse=info.klasse;persistLocal();
+    $('inName').value=state.name;$('inKlasse').value=state.klasse;showCloudUi();updateHeader();setTimeout(()=>Cloud.changed(),0);}
+});
+showCloudUi();
+</script>
+<script>
+/* ================= 🇬🇧 DFU-Hilfe (Sprachhilfe) =================
+   - Wichtige Wörter auf der Seite sind unterstrichen. Antippen → Übersetzung + 🔊
+   - Seite „📖 Wörter“: Wortliste und Wörter-Test
+   - Die Daten stehen in state.dfu. Sterne / Fortschritt des Experiments ändern sich NICHT.
+   ================================================================ */
+window.DFU=(function(){
+  /* [id, Wort, Artikel, Plural, Englisch, Kategorie, Formen auf der Seite, Erklärung (Operatoren)] */
+  const W=[
+    ['flaschenzug','Flaschenzug','der','die Flaschenzüge','block and tackle (pulley system)','f','Flaschenzug|Flaschenzugs|Flaschenzuges|Flaschenzüge'],
+    ['rolle','Rolle','die','die Rollen','pulley','f','Rolle|Rollen'],
+    ['festerolle','feste Rolle','die','die festen Rollen','fixed pulley','f','feste Rolle|festen Rolle|feste Rollen|festen Rollen'],
+    ['loserolle','lose Rolle','die','die losen Rollen','movable pulley','f','lose Rolle|losen Rolle|lose Rollen|losen Rollen'],
+    ['rollenblock','Rollenblock','der','die Rollenblöcke','pulley block','f','Rollenblock|Rollenblocks|Rollenblöcke'],
+    ['seil','Seil','das','die Seile','rope','f','Seil|Seils|Seiles|Seile|Seilen|Seilende|Zugseil'],
+    ['tragseil','tragende Seil','das','die tragenden Seile','supporting rope (it holds the load)','f','tragende Seil|tragendes Seil|tragende Seile|tragenden Seile|tragenden Seilen'],
+    ['zugweg','Zugweg','der','','pulling distance (how far you pull)','f','Zugweg|Zugwegs|Zugweges'],
+    ['hubhoehe','Hubhöhe','die','','lifting height','f','Hubhöhe'],
+    ['last','Last','die','die Lasten','load','f','Last|Lasten'],
+    ['schnur','Schnur','die','die Schnüre','string','f','Schnur'],
+    ['richtung','Richtung','die','die Richtungen','direction','f','Richtung|Richtungen|Zugrichtung'],
+    ['anheben','anheben','','','to lift','f','anheben|heben|hebe|hebst|hebt|angehoben|hochheben|gehoben|hochziehen|hochgezogen'],
+    ['tragen','tragen','','','to carry, to hold up','f','tragen|trägt|tragt'],
+
+    ['schiefeebene','schiefe Ebene','die','die schiefen Ebenen','inclined plane','e','schiefe Ebene|schiefen Ebene|schiefe Ebenen|schiefen Ebenen'],
+    ['rampe','Rampe','die','die Rampen','ramp','e','Rampe|Rampen'],
+    ['laenge','Länge','die','die Längen','length','e','Länge'],
+    ['hoehe','Höhe','die','die Höhen','height','e','Höhe|Höhen'],
+    ['steil','steil','','','steep','e','steil|steiler|steilsten|steile'],
+    ['flach','flach','','','flat, gentle (slope)','e','flach|flacher|flache'],
+    ['hangabtrieb','Hangabtriebskraft','die','','force pulling the load down the slope','e','Hangabtriebskraft'],
+    ['serpentine','Serpentine','die','die Serpentinen','zigzag road, hairpin bends','e','Serpentine|Serpentinen'],
+    ['wagen','Wagen','der','die Wagen','trolley, cart','e','Wagen|Wagens'],
+    ['brett','Brett','das','die Bretter','board','e','Brett|Bretts|Brettes'],
+    ['fahrbahn','Fahrbahn','die','die Fahrbahnen','track','e','Fahrbahn'],
+    ['stuetze','Stütze','die','die Stützen','support','e','Stütze'],
+    ['parallel','parallel','','','parallel','e','parallel'],
+
+    ['kraft','Kraft','die','die Kräfte','force','k','Kraft|Kräfte|Kräften'],
+    ['gewichtskraft','Gewichtskraft','die','','weight (force of gravity)','k','Gewichtskraft'],
+    ['zugkraft','Zugkraft','die','','pulling force','k','Zugkraft'],
+    ['masse','Masse','die','','mass','k','Masse'],
+    ['massestueck','Massestück','das','die Massestücke','slotted mass','k','Massestück|Massestücks|Massestücke|Massestücken'],
+    ['arbeit','Arbeit','die','','work (force × distance)','k','Arbeit'],
+    ['goldeneregel','Goldene Regel der Mechanik','die','','golden rule of mechanics','k','Goldene Regel|Goldenen Regel'],
+    ['maschine','einfache Maschine','die','die einfachen Maschinen','simple machine','k','einfache Maschine|einfachen Maschine|einfache Maschinen|einfachen Maschinen'],
+    ['weg','Weg','der','die Wege','distance, path','k','Weg|Wegs|Weges'],
+    ['sparen','sparen','','','to save','k','sparen|spart|sparst|gespart'],
+    ['zusetzen','zusetzen','','','to add (here: to pay with more distance)','k','zusetzen'],
+    ['reibung','Reibung','die','','friction','k','Reibung'],
+    ['verhaeltnis','Verhältnis','das','die Verhältnisse','ratio','k','Verhältnis|Verhältnisse'],
+    ['halb','halb','','','half','k','halb|halbe|halben|halbiert'],
+    ['doppelt','doppelt','','','double, twice as much','k','doppelt|doppelte|doppelten'],
+
+    ['kraftmesser','Kraftmesser','der','die Kraftmesser','spring scale, force meter','m','Kraftmesser|Kraftmessers'],
+    ['stativ','Stativ','das','die Stative','stand (lab stand)','m','Stativ|Stativs'],
+    ['querstange','Querstange','die','die Querstangen','crossbar','m','Querstange'],
+    ['haken','Haken','der','die Haken','hook','m','Haken'],
+    ['lineal','Lineal','das','die Lineale','ruler','m','Lineal|Lineals'],
+    ['massband','Maßband','das','die Maßbänder','tape measure','m','Maßband'],
+    ['klebeband','Klebeband','das','','sticky tape','m','Klebeband|Klebebands'],
+    ['anzeige','Anzeige','die','die Anzeigen','reading, display (of a device)','m','Anzeige'],
+    ['null','Null','die','','zero (auf Null stellen = to set to zero)','m','Null|Nullpunkt'],
+    ['messen','messen','','','to measure','m','messen|misst|miss|messt|gemessen'],
+    ['messung','Messung','die','die Messungen','measurement','m','Messung|Messungen'],
+    ['messwert','Messwert','der','die Messwerte','measured value','m','Messwert|Messwerts|Messwerte|Messwerten'],
+    ['ablesen','ablesen','','','to read (a value) off','m','ablesen|abgelesen|lies ab'],
+    ['genau','genau','','','exact, accurate','m','genau|genaue|genauen|genauer'],
+    ['ungenau','ungenau','','','inaccurate','m','ungenau|ungenaue|ungenauen'],
+    ['gleichmaessig','gleichmäßig','','','evenly, steadily','m','gleichmäßig'],
+    ['senkrecht','senkrecht','','','vertical','m','senkrecht|senkrechte|senkrechten'],
+
+    ['versuch','Versuch','der','die Versuche','experiment; attempt','v','Versuch|Versuchs|Versuche|Versuchen'],
+    ['experiment','Experiment','das','die Experimente','experiment','v','Experiment|Experiments|Experimente'],
+    ['aufbau','Aufbau','der','die Aufbauten','set-up (of the experiment)','v','Aufbau|Aufbaus|Aufbauten'],
+    ['vorbereitung','Vorbereitung','die','','preparation','v','Vorbereitung'],
+    ['beobachtung','Beobachtung','die','die Beobachtungen','observation','v','Beobachtung|Beobachtungen'],
+    ['abweichung','Abweichung','die','die Abweichungen','deviation, difference','v','Abweichung|Abweichungen'],
+    ['grund','Grund','der','die Gründe','reason','v','Grund|Gründe|Gründen'],
+    ['auswertung','Auswertung','die','','analysis (of the results)','v','Auswertung'],
+    ['tabelle','Tabelle','die','die Tabellen','table','v','Tabelle|Tabellen|Messtabelle'],
+    ['spalte','Spalte','die','die Spalten','column','v','Spalte|Spalten'],
+    ['zeile','Zeile','die','die Zeilen','row','v','Zeile|Zeilen'],
+    ['loesung','Lösung','die','die Lösungen','solution','v','Lösung|Lösungen'],
+    ['merksatz','Merksatz','der','die Merksätze','key rule (to remember)','v','Merksatz|Merksätze'],
+    ['protokoll','Protokoll','das','die Protokolle','lab report','v','Protokoll|Protokolls'],
+    ['diagramm','Diagramm','das','die Diagramme','chart, graph','v','Diagramm|Diagramms'],
+    ['abgabe','Abgabe','die','','handing in, submission','v','Abgabe'],
+    ['fehlversuch','Fehlversuch','der','die Fehlversuche','wrong attempt','v','Fehlversuch|Fehlversuche'],
+
+    ['berechnen','berechnen','','','calculate','o','berechnen|berechne|berechnet|rechnen|rechne|rechnest','Mit Formel und Zahlen ein Ergebnis ausrechnen.'],
+    ['beschreiben','beschreiben','','','describe','o','beschreiben|beschreibe','Genau sagen, was man sieht oder was passiert.'],
+    ['erklaeren','erklären','','','explain','o','erklären|erkläre|erklärt','Sagen, warum etwas so ist. (weil …)'],
+    ['vergleichen','vergleichen','','','compare','o','vergleichen|vergleiche|vergleicht','Sagen, was gleich und was verschieden ist.'],
+    ['pruefen','prüfen','','','check, test','o','prüfen|prüfe|prüft|geprüft','Kontrollieren, ob etwas richtig ist.'],
+    ['beobachten','beobachten','','','observe','o','beobachten|beobachte|beobachtet','Genau hinschauen und aufschreiben, was passiert.'],
+    ['zaehlen','zählen','','','count','o','zählen|zähle|zählt|gezählt','Die Anzahl bestimmen: 1, 2, 3, …'],
+    ['runden','runden','','','round (a number)','o','runden|runde|gerundet','Eine Zahl kürzer machen: 3,84 → 3,8.'],
+    ['teilen','teilen','','','divide','o','teilen|teile|geteilt','Eine Zahl durch eine andere rechnen (:).'],
+    ['multiplizieren','multiplizieren','','','multiply','o','multiplizieren|multipliziere|multipliziert','Mal rechnen (·).'],
+    ['waehlen','wählen','','','choose, select','o','wählen|wähle|ausgewählt|auswählen','Die passende Antwort nehmen.']
+  ];
+  const KAT={f:'Rollen und Flaschenzug',e:'Schiefe Ebene',k:'Kraft und Arbeit',m:'Messen und Geräte',v:'Versuch und Auswertung',o:'Arbeitsaufträge (Operatoren)'};
+  const BY={};W.forEach(w=>BY[w[0]]=w);
+  const FORM={};W.forEach(w=>w[6].split('|').forEach(f=>FORM[f.toLowerCase()]=w[0]));
+  const L='A-Za-zÄÖÜäöüß';
+  const alts=Object.keys(FORM).sort((a,b)=>b.length-a.length).map(f=>f.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');
+  const RE=new RegExp(`(^|[^${L}])(${alts})(?=$|[^${L}])`,'gi');
+  const SKIP='button,select,option,textarea,input,a,svg,script,style,code,.words,.en,.starter,.nodfu,.dfu,.dfu-pop,.toast,.fs-ov,.overlay,.calcbox,#awayOv,sub';
+  const ON_KEY='dfu-on';
+  const isOn=()=>{try{return localStorage.getItem(ON_KEY)!=='0';}catch(e){return true;}};
+  const nice=w=>(w[2]?w[2]+' ':'')+w[1];
+  const art=w=>w[2]?`<span class="ar-${w[2]}">${w[2]}</span> `:'';
+  const d=()=>{const s=state.dfu||(state.dfu={known:{},seen:{},tests:0,best:0,last:null});s.known=s.known||{};s.seen=s.seen||{};return s;};
+  const sicher=id=>(d().known[id]||0)>=2;
+  const nSicher=()=>W.filter(w=>sicher(w[0])).length;
+
+  /* ---------- Vorlesen ---------- */
+  function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=0.85;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+
+  /* ---------- Wörter auf der Seite unterstreichen ---------- */
+  function scan(root){
+    root=root||document.querySelector('main');if(!root)return;
+    const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(n){
+      if(!n.nodeValue||n.nodeValue.trim().length<3)return NodeFilter.FILTER_REJECT;
+      const p=n.parentElement;if(!p||p.closest(SKIP))return NodeFilter.FILTER_REJECT;
+      RE.lastIndex=0;return RE.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;}});
+    const nodes=[];while(tw.nextNode())nodes.push(tw.currentNode);
+    // Jedes Wort nur beim ersten Vorkommen pro Kasten unterstreichen (sonst wird der Text unruhig)
+    const seen=new Map(),scopeOf=n=>n.parentElement.closest('.exp,.q,.card,.page')||root;
+    const seenSet=sc=>{if(!seen.has(sc))seen.set(sc,new Set([...sc.querySelectorAll('.dfu')].map(x=>x.dataset.w)));return seen.get(sc);};
+    nodes.forEach(n=>{
+      const t=n.nodeValue,frag=document.createDocumentFragment(),set=seenSet(scopeOf(n));let last=0,m,any=false;RE.lastIndex=0;
+      while((m=RE.exec(t))){const st=m.index+m[1].length,id=FORM[m[2].toLowerCase()];
+        if(set.has(id))continue;
+        set.add(id);any=true;
+        if(st>last)frag.appendChild(document.createTextNode(t.slice(last,st)));
+        const sp=document.createElement('span');sp.className='dfu';sp.dataset.w=id;sp.textContent=m[2];frag.appendChild(sp);
+        last=st+m[2].length;}
+      if(!any)return;
+      if(last<t.length)frag.appendChild(document.createTextNode(t.slice(last)));
+      n.parentNode.replaceChild(frag,n);
+    });
+  }
+  let pend=false;
+  function later(){if(pend)return;pend=true;setTimeout(()=>{pend=false;scan();},60);}
+
+  /* ---------- Übersetzung anzeigen ---------- */
+  let pop=null;
+  function closePop(){if(pop){pop.remove();pop=null;}}
+  function showPop(sp){
+    const w=BY[sp.dataset.w];if(!w)return;closePop();
+    pop=document.createElement('div');pop.className='dfu-pop';
+    pop.innerHTML=`<div class="dp-de">${art(w)}<b>${w[1]}</b>${w[3]?` <span class="dp-pl">· Plural: ${w[3]}</span>`:''}</div>
+      <div class="dp-en">🇬🇧 ${w[4]}</div>${w[7]?`<div class="dp-x">${w[7]}</div>`:''}
+      <div class="dp-row"><button class="dp-say" type="button">🔊 Anhören</button><button class="dp-list" type="button">📖 Alle Wörter</button></div>`;
+    document.body.appendChild(pop);
+    pop.querySelector('.dp-say').onclick=e=>{e.stopPropagation();speak(nice(w));};
+    pop.querySelector('.dp-list').onclick=e=>{e.stopPropagation();closePop();go('pW');};
+    const r=sp.getBoundingClientRect(),pw=pop.offsetWidth,ph=pop.offsetHeight;
+    let x=Math.min(Math.max(8,r.left+r.width/2-pw/2),innerWidth-pw-8),y=r.bottom+8;
+    if(y+ph>innerHeight-8)y=Math.max(8,r.top-ph-8);
+    pop.style.left=x+'px';pop.style.top=y+'px';
+    const s=d();s.seen[w[0]]=(s.seen[w[0]]||0)+1;save();
+  }
+  document.addEventListener('click',e=>{
+    const sp=e.target.closest&&e.target.closest('.dfu');
+    if(sp&&isOn()){e.preventDefault();e.stopPropagation();showPop(sp);return;}
+    if(pop&&!pop.contains(e.target))closePop();
+  },true);
+  addEventListener('scroll',closePop,{passive:true});
+
+  /* ---------- Ein/Aus ---------- */
+  function setOn(on){try{localStorage.setItem(ON_KEY,on?'1':'0');}catch(e){}
+    document.body.classList.toggle('dfu-off',!on);const b=document.getElementById('hDfu');
+    if(b){b.textContent=on?'🇬🇧 Hilfe: an':'🇬🇧 Hilfe: aus';b.title=on?'Unterstrichene Wörter antippen → Übersetzung':'Sprachhilfe ist aus';}
+    if(!on)closePop();}
+
+  /* ---------- Seite „Wörter“ ---------- */
+  let kat='',test=null;
+  function render(){
+    const box=document.getElementById('wBox');if(!box)return;
+    if(test){renderTest(box);return;}
+    const s=d(),n=nSicher();
+    let h=`<div class="card"><h3>📖 Wichtige Wörter für das Experiment</h3>
+      <p>Auf allen Seiten sind wichtige Wörter <span class="dfu-demo">unterstrichen</span>. <b>Tippe ein Wort an</b>: Dann siehst du die Übersetzung. <span class="en">(tap an underlined word to see the translation)</span></p>
+      <p class="w-leg">Artikel: <span class="ar-der">der</span> · <span class="ar-die">die</span> · <span class="ar-das">das</span> &nbsp;—&nbsp; Lerne Nomen <b>immer mit Artikel</b>! 🔊 = Anhören</p>
+      <div class="w-prog"><div class="w-bar"><i style="width:${Math.round(n/W.length*100)}%"></i></div>
+        <span><b>${n}</b> von ${W.length} Wörtern sicher ✅</span></div>
+      <p class="w-stat">Wörter-Tests: <b>${s.tests||0}</b>${s.tests?` · bester Test: <b>${s.best||0} / 10</b>`:''}</p>
+      <button class="btn yellow" id="wStart">🎯 Wörter-Test starten (10 Fragen)</button>
+      <p class="w-note">Ein Wort ist <b>sicher ✅</b>, wenn du es 2-mal richtig hattest. Der Test zählt <b>nicht</b> für das Experiment – deine ✅ Schritte bleiben gleich.</p></div>`;
+    h+=`<div class="w-chips"><button class="wchip${kat?'':' on'}" data-k="">Alle</button>${Object.keys(KAT).map(k=>`<button class="wchip${kat===k?' on':''}" data-k="${k}">${KAT[k]}</button>`).join('')}</div>`;
+    Object.keys(KAT).filter(k=>!kat||k===kat).forEach(k=>{
+      h+=`<div class="card"><h3>${KAT[k]}</h3><div class="wlist">`+W.filter(w=>w[5]===k).map(w=>
+        `<div class="witem${sicher(w[0])?' ok':''}"><button class="wsay" data-say="${w[0]}" title="Anhören">🔊</button>
+          <div class="wde">${art(w)}<b>${w[1]}</b>${w[3]?`<span class="wpl">Pl. ${w[3]}</span>`:''}${w[7]?`<span class="wx">${w[7]}</span>`:''}</div>
+          <div class="wen">${w[4]}</div><div class="wmk">${sicher(w[0])?'✅':(s.seen[w[0]]?'👆':'')}</div></div>`).join('')+`</div></div>`;});
+    h+=`<p class="w-note">👆 = Dieses Wort hast du schon angetippt. Es kommt öfter im Test.</p>`;
+    box.innerHTML=h;
+    box.querySelector('#wStart').onclick=start;
+    box.querySelectorAll('.wchip').forEach(b=>b.onclick=()=>{kat=b.dataset.k;render();});
+    box.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>speak(nice(BY[b.dataset.say])));
+  }
+
+  /* ---------- Wörter-Test ---------- */
+  const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  function start(){
+    const s=d(),score=w=>(sicher(w[0])?0:10)+(s.seen[w[0]]?5:0)+Math.random()*6;
+    const pick=W.slice().sort((a,b)=>score(b)-score(a)).slice(0,10);
+    test={i:0,ok:0,qs:shuffle(pick).map(makeQ),ans:null,wrong:[]};render();window.scrollTo(0,0);
+  }
+  function others(w,n,f){const typ=x=>!!x[2],pool=[x=>typ(x)===typ(w)&&x[5]===w[5],x=>typ(x)===typ(w)&&x[5]!==w[5],x=>typ(x)!==typ(w)].map(f=>shuffle(W.filter(x=>x!==w&&f(x))));
+    const out=[];for(const x of [].concat(...pool)){if(out.length>=n)break;if(!out.some(y=>f(y)===f(x))&&f(x)!==f(w))out.push(x);}return out;}
+  function makeQ(w){
+    const types=['de-en','en-de'];if(w[2])types.push('art');
+    const t=types[Math.floor(Math.random()*types.length)];
+    if(t==='art')return{w,t,q:`<b>der</b>, <b>die</b> oder <b>das</b>?<div class="tq-big">___ ${w[1]}</div><span class="en">(${w[4]})</span>`,opts:shuffle(['der','die','das']),c:w[2]};
+    if(t==='de-en'){const o=shuffle([w].concat(others(w,3,x=>x[4])));return{w,t,q:`Was bedeutet …<div class="tq-big">${art(w)}${w[1]}</div>`,opts:o.map(x=>x[4]),c:w[4]};}
+    const o=shuffle([w].concat(others(w,3,x=>nice(x))));return{w,t,q:`Wie heißt das auf Deutsch?<div class="tq-big tq-en">${w[4]}</div>`,opts:o.map(x=>nice(x)),c:nice(w)};
+  }
+  function renderTest(box){
+    const T=test;
+    if(T.i>=T.qs.length){
+      const s=d();s.tests=(s.tests||0)+(T.saved?0:1);if(!T.saved){s.best=Math.max(s.best||0,T.ok);s.last={ok:T.ok,n:T.qs.length,t:new Date().toISOString()};T.saved=true;save();}
+      box.innerHTML=`<div class="card tcard"><h3>🎯 Ergebnis</h3><div class="tq-big">${T.ok} von ${T.qs.length} richtig ${T.ok>=9?'🏆':T.ok>=7?'🎉':'💪'}</div>
+        ${T.wrong.length?`<p>Diese Wörter üben wir noch:</p><div class="wlist">${T.wrong.map(w=>`<div class="witem"><button class="wsay" data-say="${w[0]}">🔊</button><div class="wde">${art(w)}<b>${w[1]}</b></div><div class="wen">${w[4]}</div><div></div></div>`).join('')}</div>`:'<p>Super – alles richtig!</p>'}
+        <p class="w-note">✅ Sicher: ${nSicher()} von ${W.length} Wörtern</p>
+        <div class="row"><button class="btn yellow" id="tAgain">🔁 Neuer Test</button><button class="btn sec" id="tBack">📖 Zur Wortliste</button></div></div>`;
+      box.querySelector('#tAgain').onclick=start;box.querySelector('#tBack').onclick=()=>{test=null;render();};
+      box.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>speak(nice(BY[b.dataset.say])));
+      return;}
+    const Q=T.qs[T.i];
+    box.innerHTML=`<div class="card tcard"><div class="row" style="justify-content:space-between"><b>🎯 Wörter-Test · Frage ${T.i+1} / ${T.qs.length}</b><span>✅ ${T.ok}</span></div>
+      <div class="w-bar"><i style="width:${T.i/T.qs.length*100}%"></i></div>
+      <div class="tq">${Q.q}</div><div class="opts tops">${Q.opts.map((o,k)=>`<button class="opt" data-k="${k}">${o}</button>`).join('')}</div>
+      <div class="fb" id="tFb"></div>
+      <div class="row"><button class="btn sec" id="tStop">✖ Abbrechen</button><button class="btn hidden" id="tNext">Weiter →</button></div></div>`;
+    const btns=[...box.querySelectorAll('.tops .opt')],fb=box.querySelector('#tFb');
+    btns.forEach(b=>b.onclick=()=>{
+      if(T.ans!==null)return;const v=Q.opts[+b.dataset.k],ok=v===Q.c;T.ans=v;
+      const s=d();
+      if(ok){T.ok++;s.known[Q.w[0]]=(s.known[Q.w[0]]||0)+1;b.classList.add('right');fb.className='fb ok';fb.innerHTML='✅ Richtig! '+(sicher(Q.w[0])&&s.known[Q.w[0]]===2?'Jetzt ist das Wort <b>sicher</b>.':'');}
+      else{s.known[Q.w[0]]=0;T.wrong.push(Q.w);b.classList.add('wrong');btns.forEach(x=>{if(Q.opts[+x.dataset.k]===Q.c)x.classList.add('right');});
+        fb.className='fb no';fb.innerHTML=`❌ Richtig ist: <b>${nice(Q.w)}</b> = ${Q.w[4]}`;}
+      btns.forEach(x=>x.disabled=true);save();speak(nice(Q.w));
+      box.querySelector('#tNext').classList.remove('hidden');});
+    box.querySelector('#tNext').onclick=()=>{T.i++;T.ans=null;render();};
+    box.querySelector('#tStop').onclick=()=>{test=null;render();};
+  }
+
+  /* ---------- Start ---------- */
+  function init(){
+    const b=document.getElementById('hDfu');if(b)b.onclick=()=>setOn(!isOn());
+    setOn(isOn());scan();
+    new MutationObserver(later).observe(document.querySelector('main'),{childList:true,subtree:true,characterData:true});
+    if(state.page==='pW')render();
+  }
+  return {init,render,scan,
+    done:()=>(d().best||0)>=8,
+    summary:()=>{const s=d();return `sicher ${nSicher()}/${W.length} · Tests ${s.tests||0}`+(s.tests?` · bester ${s.best||0}/10`:'');}};
+})();
+DFU.init();
+</script>
+</body>
+</html>
