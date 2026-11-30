@@ -392,6 +392,65 @@ tr.fbrow .fb:empty{display:none}
 </section>
 </main>
 
+
+<script>
+/* =====================================================================
+   👩‍🏫 LEHRKRAFT-MODUS: Wer mit einem Zugang der Klasse „LK“ angemeldet ist,
+   – bekommt keine 👀-Warnung beim Verlassen der Seite (und es wird nichts gezählt),
+   – kann alle Teile der Seite öffnen (auch Tests und gesperrte Schritte),
+   – sieht bei jeder Aufgabe die richtige Lösung (lila Kasten).
+   ===================================================================== */
+const LK = (function () {
+  const RE = /(^|[^a-z0-9])lk([^a-z0-9]|$)/i;
+  let on = false, wrapped = false;
+  const items = [];
+  const escH = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function wrapAway() {
+    if (wrapped) return; wrapped = true;
+    ['awayStart', 'awayEnd', 'awayAlarm'].forEach(n => {
+      try { const f = window[n]; if (typeof f === 'function') window[n] = function () { if (on) return; return f.apply(this, arguments); }; } catch (e) { }
+    });
+  }
+  function paintOne(x) {
+    let d = null; for (const c of x.el.children) if (c.classList && c.classList.contains('lksol')) d = c;
+    if (!on) { if (d) d.remove(); return; }
+    let t = ''; try { t = x.txt(); } catch (e) { t = ''; }
+    if (t == null || t === '') { if (d) d.remove(); return; }
+    if (!d) { d = document.createElement('div'); d.className = 'lksol'; x.el.appendChild(d); }
+    d.innerHTML = '👩‍🏫 <b>Lösung:</b> ' + (x.html ? t : escH(t));
+  }
+  function paint() { for (let i = items.length - 1; i >= 0; i--) { if (!items[i].el.isConnected) { items.splice(i, 1); continue; } paintOne(items[i]); } }
+  /** el: Element der Aufgabe · txt(): Lösungstext · html: true, wenn txt() HTML liefert */
+  function reg(el, txt, html) { if (!el) return; const x = { el, txt, html: !!html }; items.push(x); if (on) paintOne(x); }
+  function banner() {
+    let b = document.getElementById('lkBanner');
+    if (!on) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement('div'); b.id = 'lkBanner'; b.title = 'Lehrkraft-Modus: Lösungen sichtbar · alles freigeschaltet · keine 👀-Meldung'; b.textContent = '👩‍🏫 Lehrkraft-Modus'; b.onclick = () => b.classList.toggle('lk-open'); document.body.appendChild(b); }
+  }
+  function check() {
+    wrapAway();
+    let u = null; try { u = (typeof Cloud !== 'undefined' && Cloud.active && Cloud.active()) ? Cloud.user() : null; } catch (e) { }
+    const v = !!(u && RE.test(String(u.klasse || '')));
+    if (v === on) return;
+    on = v; document.body.classList.toggle('lk-mode', on); banner();
+    try { const ao = document.getElementById('awayOv'); if (on && ao) ao.remove(); } catch (e) { }
+    try { if (typeof window.LK_ON_CHANGE === 'function') window.LK_ON_CHANGE(on); } catch (e) { }
+    paint();
+  }
+  function boot() {
+    const st = document.createElement('style');
+    st.textContent = `.lksol{margin:8px 0 2px;background:#f3e8ff;border:2px dashed #7c3aed;border-radius:10px;padding:6px 10px;color:#4c1d95;font-size:.95em;line-height:1.45}
+#lkBanner{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:8600;background:#7c3aed;color:#fff;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer;font-family:inherit}
+#lkBanner.lk-open::after{content:' · Lösungen sichtbar · alles frei · keine 👀-Meldung'}
+@media print{.lksol,#lkBanner{display:none!important}}`;
+    document.head.appendChild(st);
+    check(); setInterval(check, 1000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else setTimeout(boot, 0);
+  return { on: () => on, reg, paint, check };
+})();
+
+</script>
 <script>
 function zahlNorm(s){ s=String(s==null?'':s); try{ s=s.normalize('NFKC'); }catch(e){} return s.replace(/[、，﹐،٫]/g,',').replace(/[。．﹒]/g,'.').replace(/[\u200B-\u200D\u2060\uFEFF]/g,'').replace(/[−–—﹣－‐‑]/g,'-'); }  /* breite Zeichen von chinesischen Tastaturen (z. B. „，“) in normale umwandeln */
 
@@ -1195,6 +1254,7 @@ function renderNav(){const n=$('nav');n.innerHTML='';let g='';
   PAGES.forEach(([id,l,grp])=>{
     if((grp||'')!==g){g=grp||'';if(g)n.appendChild(el('span','navg',GROUPLBL[g]));else n.appendChild(el('span','navsep',''));}
     const b=el('button','tab'+(state.page===id?' active':'')+(pageDone(id)?' done':''),l);b.onclick=()=>go(id);n.appendChild(b);});}
+window.LK_ON_CHANGE=()=>{try{go(state.page||'p0');}catch(e){}};
 function go(id){if(!$(id))id='p0';state.page=id;save();document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));renderNav();
   if(id==='f3')renderAusw('fz');if(id==='e3')renderAusw('se');if(id==='f4')renderTest('T1');if(id==='e4')renderTest('T2');
   if(id==='pA')renderFinal();if(id==='pW'&&window.DFU)DFU.render();window.scrollTo(0,0);}
@@ -1274,6 +1334,7 @@ function buildItem(parent,def,mode,label,onDone){
   const box=el('div','q',`<div class="qtop"><b>${label||''}</b></div><div class="qhead">${def.q}</div>${def.fig?`<div class="figrow">${def.fig()}</div>`:''}<div class="qbody"></div><div class="fb"></div>`);
   const body=box.querySelector('.qbody'),fb=box.querySelector('.fb');
   parent.appendChild(box);
+  LK.reg(box,()=>plainT(def.sol||rightText(def)));
   if(mode==='p')practice();else testMode();
   qreg(def.id,def.est||60,box,()=>mode==='p'?itemDone(def.id):!!state.tans[def.id]);
   if(mode==='t')QREG[def.id].test=true;
@@ -1407,7 +1468,7 @@ function fzCard(r){
     else if(x.nRev)nfb.className='fb nfb no',nfb.innerHTML=`👀 Lösung: n = ${r.n}. ${hintN()}`;
     else if(!r.n)nfb.innerHTML='';
     const ed=c.querySelector('.nEdit');if(ed)ed.onclick=()=>{x.nOk=false;save();refresh();};
-    s2.classList.toggle('locked',!nd);s3.classList.toggle('locked',!(nd&&x.photo));
+    s2.classList.toggle('locked',!nd&&!LK.on());s3.classList.toggle('locked',!(nd&&x.photo)&&!LK.on());
     ins.forEach(i=>i.disabled=!(nd&&x.photo));
     // Plausibilität
     const n=fzN(r),G=num(x.FG),Z=num(x.FZ),h=num(x.h),s=num(x.s),w=[];
@@ -1460,7 +1521,7 @@ function seCard(r,i){
   ins.forEach(inp=>{inp.value=x[inp.dataset.k]||'';inp.oninput=()=>{x[inp.dataset.k]=inp.value;save();refresh();};});
   c.querySelector('.phslot').appendChild(photoBlock(()=>x,()=>refresh()));
   function refresh(){
-    s3.classList.toggle('locked',!x.photo);ins.forEach(inp=>inp.disabled=!x.photo);
+    s3.classList.toggle('locked',!x.photo&&!LK.on());ins.forEach(inp=>inp.disabled=!x.photo&&!LK.on());
     const l=num(x.l),h=num(x.h),Z=num(x.FZ),G=seFG(),w=[];
     if(!(G>0))w.push('Trage oben in der <b>Vorbereitung</b> die Gewichtskraft vom Wagen ein.');
     if(l>0&&h>0&&h>=l)w.push('❌ h muss <b>kleiner</b> als l sein. l ist die schräge Länge, h die senkrechte Höhe.');
@@ -1682,6 +1743,11 @@ function testAnswered(tid){
 function renderTest(tid){
   const t=TEST(tid),box=$('test'+tid);box.innerHTML='';
   const part=t.part,pre=part==='fz'?['f1','f2','f3']:['e1','e2','e3'];
+  if(!testStarted(t)&&LK.on()){
+    box.appendChild(el('div','card','<b>👩‍🏫 Lehrkraft-Ansicht:</b> alle Testfragen mit Lösung (der Test wird dabei nicht gestartet).'));
+    t.items.forEach((d,i)=>{const c=el('div','q',`<div class="qtop"><b>Testfrage ${i+1}</b></div><div class="qhead">${d.q}</div>${d.fig?`<div class="figrow">${d.fig()}</div>`:''}${d.t==='mc'?`<ul>${d.opts.map((o,k)=>`<li${k===d.c?' style="font-weight:700;color:#15803d"':''}>${o}</li>`).join('')}</ul>`:''}`);box.appendChild(c);LK.reg(c,()=>plainT(d.sol||rightText(d)));});
+    return;
+  }
   if(!testStarted(t)){
     const miss=pre.filter(p=>!pageDone(p));
     const c=el('div','card',`<h3>So geht der Test</h3><ul>
